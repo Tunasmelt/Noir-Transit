@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  build-and-smoke:
+  build-and-test:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -17,5 +17,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:smoke
+      # Regression checks against the real engine, including that every dialogue line and effect has its audio file.
+      - run: npm test

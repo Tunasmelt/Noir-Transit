@@ -1,0 +1,722 @@
+{
+  "version": 1,
+  "hash": "FNV-1a 32-bit, 8 hex digits, of speaker + '|' + text (HTML tags stripped, whitespace collapsed)",
+  "speakers": [
+    "NARRATOR",
+    "THOMAS",
+    "EILEEN"
+  ],
+  "lines": {
+    "57675595": {
+      "speaker": "NARRATOR",
+      "text": "Someone's umbrella leans against it, closed and patient. Its owner is not coming back for it.",
+      "file": "57675595.mp3"
+    },
+    "98218893": {
+      "speaker": "NARRATOR",
+      "text": "Post for three different names is jammed under the door. None of them his. None of them hers.",
+      "file": "98218893.mp3"
+    },
+    "667cc53d": {
+      "speaker": "NARRATOR",
+      "text": "The button stays dark. The car brought him up tonight; it isn't coming back for him.",
+      "file": "667cc53d.mp3"
+    },
+    "ac6929cc": {
+      "speaker": "NARRATOR",
+      "text": "8001 is overflowing. He stopped collecting it months ago.",
+      "file": "ac6929cc.mp3",
+      "spoken": "Eight-oh-one is overflowing. He stopped collecting it months ago."
+    },
+    "a502fad6": {
+      "speaker": "NARRATOR",
+      "text": "Someone's week, left in the hall.",
+      "file": "a502fad6.mp3"
+    },
+    "275e0e80": {
+      "speaker": "NARRATOR",
+      "text": "Locked. A television murmurs behind it — a laugh track for no one.",
+      "file": "275e0e80.mp3"
+    },
+    "aaffd0a2": {
+      "speaker": "NARRATOR",
+      "text": "The laugh track stops. Someone in there has turned it down to listen.",
+      "file": "aaffd0a2.mp3"
+    },
+    "4b9c1c2b": {
+      "speaker": "NARRATOR",
+      "text": "Locked. The television comes back, a little louder than before.",
+      "file": "4b9c1c2b.mp3"
+    },
+    "1041aef6": {
+      "speaker": "NARRATOR",
+      "text": "Locked. Silence. The kind that's listening.",
+      "file": "1041aef6.mp3"
+    },
+    "42cebc9f": {
+      "speaker": "NARRATOR",
+      "text": "A floorboard gives, just behind the door. Then it thinks better of it.",
+      "file": "42cebc9f.mp3"
+    },
+    "abe587da": {
+      "speaker": "NARRATOR",
+      "text": "Nothing. Whoever stood there is still standing there.",
+      "file": "abe587da.mp3"
+    },
+    "b4a21d53": {
+      "speaker": "NARRATOR",
+      "text": "Locked. The knob is cold.",
+      "file": "b4a21d53.mp3"
+    },
+    "bc4e439d": {
+      "speaker": "NARRATOR",
+      "text": "Locked. Dust on the threshold. Nobody's crossed it in years.",
+      "file": "bc4e439d.mp3"
+    },
+    "1649d3b7": {
+      "speaker": "NARRATOR",
+      "text": "Through the keyhole: a hallway laid out exactly like his own, with every piece of furniture under a sheet.",
+      "file": "1649d3b7.mp3"
+    },
+    "f40d84d3": {
+      "speaker": "NARRATOR",
+      "text": "8004 slides open a few inches. A page in his own handwriting is pinned to the door.",
+      "file": "f40d84d3.mp3",
+      "spoken": "Eight-oh-four slides open a few inches. A page in his own handwriting is pinned to the door."
+    },
+    "48983def": {
+      "speaker": "NARRATOR",
+      "text": "The glass is already cracked. The hose inside has perished into one solid coil. Some emergencies outlast their equipment.",
+      "file": "48983def.mp3"
+    },
+    "8fb3b13a": {
+      "speaker": "NARRATOR",
+      "text": "Someone put it here months ago and the ceiling has been keeping time into it ever since.",
+      "file": "8fb3b13a.mp3"
+    },
+    "bb5a6b7f": {
+      "speaker": "NARRATOR",
+      "text": "Bolted since the eighties. But listen — the elevator shaft is humming. The car woke up when the key dropped.",
+      "file": "bb5a6b7f.mp3"
+    },
+    "99368d93": {
+      "speaker": "NARRATOR",
+      "text": "Bolted from this side. Twenty floors of dark he has no business with tonight.",
+      "file": "99368d93.mp3"
+    },
+    "da915184": {
+      "speaker": "THOMAS",
+      "text": "Locked. I locked it. The phone is still ringing.",
+      "file": "da915184.mp3"
+    },
+    "1875bde8": {
+      "speaker": "NARRATOR",
+      "text": "The corridor. Seven doors. Six lives he never knew — and one that knows him.",
+      "file": "1875bde8.mp3"
+    },
+    "9fef9e13": {
+      "speaker": "NARRATOR",
+      "text": "No hand touches it. The door of 8007 swings open on its own.",
+      "file": "9fef9e13.mp3",
+      "spoken": "No hand touches it. The door of eight-oh-seven swings open on its own."
+    },
+    "53b39a54": {
+      "speaker": "THOMAS",
+      "text": "One for the sleep. One for the things I see when I don't.",
+      "file": "53b39a54.mp3"
+    },
+    "7fef8eb0": {
+      "speaker": "THOMAS",
+      "text": "Half empty. Her half. I keep meaning to spread mine out. I don't.",
+      "file": "7fef8eb0.mp3"
+    },
+    "1deaefb6": {
+      "speaker": "THOMAS",
+      "text": "Us. On the ledge. The roof. It hung here — before the phone calls, the police visits. Before I had to search for her.",
+      "file": "1deaefb6.mp3"
+    },
+    "3dcb1df1": {
+      "speaker": "THOMAS",
+      "text": "One nightstand. There used to be two. I gave hers away in month three. I regret it every night.",
+      "file": "3dcb1df1.mp3"
+    },
+    "b6ff74e2": {
+      "speaker": "THOMAS",
+      "text": "One plate. One cup. You can count a year in dishes.",
+      "file": "b6ff74e2.mp3"
+    },
+    "29576a81": {
+      "speaker": "THOMAS",
+      "text": "Every spine is hers. This is what she looked like before me.",
+      "file": "29576a81.mp3"
+    },
+    "2bd92096": {
+      "speaker": "THOMAS",
+      "text": "Her scarf. A paperback with her place still kept. I open a box, any box, and I look for her in it.",
+      "file": "2bd92096.mp3"
+    },
+    "2af617ae": {
+      "speaker": "NARRATOR",
+      "text": "Taped, labeled in her hand: KITCHEN — BOOKS — WINTER. The move into 8001, after they married. She never unpacked the last of these.",
+      "file": "2af617ae.mp3",
+      "spoken": "Taped, labeled in her hand: KITCHEN — BOOKS — WINTER. The move into eight-oh-one, after they married. She never unpacked the last of these."
+    },
+    "67e50ff4": {
+      "speaker": "NARRATOR",
+      "text": "Both of them, here. Nobody took one away in this flat.",
+      "file": "67e50ff4.mp3"
+    },
+    "3dd470d5": {
+      "speaker": "NARRATOR",
+      "text": "Hangers. Dust. The shape of clothes that left.",
+      "file": "3dd470d5.mp3"
+    },
+    "aef00310": {
+      "speaker": "NARRATOR",
+      "text": "Unplugged. Propped open with a spoon so it wouldn't grow anything. She thought of things like that.",
+      "file": "aef00310.mp3"
+    },
+    "35db36af": {
+      "speaker": "NARRATOR",
+      "text": "The sheet has settled into the shape beneath it. Nobody has sat here in a year, and the sheet remembers that too.",
+      "file": "35db36af.mp3"
+    },
+    "4ebb4701": {
+      "speaker": "THOMAS",
+      "text": "Facing the boxes. Someone sat here deciding what was worth keeping. Then stopped deciding.",
+      "file": "4ebb4701.mp3"
+    },
+    "b1b9a8fc": {
+      "speaker": "NARRATOR",
+      "text": "Grocery lists. A dentist's number. The archaeology of an ordinary life.",
+      "file": "b1b9a8fc.mp3"
+    },
+    "ab7f86a3": {
+      "speaker": "THOMAS",
+      "text": "My handwriting. Tonight, written down already. I don't remember writing it.",
+      "file": "ab7f86a3.mp3"
+    },
+    "1b81420e": {
+      "speaker": "THOMAS",
+      "text": "A dial tone. Waiting. For what number?",
+      "file": "1b81420e.mp3"
+    },
+    "89de4d7d": {
+      "speaker": "NARRATOR",
+      "text": "A flat, dead tone. The line doesn't want that number.",
+      "file": "89de4d7d.mp3"
+    },
+    "7a781b44": {
+      "speaker": "NARRATOR",
+      "text": "The line clicks — and something drops behind you. Two somethings, onto her floor.",
+      "file": "7a781b44.mp3"
+    },
+    "f4dfa663": {
+      "speaker": "NARRATOR",
+      "text": "At the far end of the corridor: a shape. Long hair drifting, as if underwater. It does not have a face. It is already leaving.",
+      "file": "f4dfa663.mp3"
+    },
+    "eed79b33": {
+      "speaker": "THOMAS",
+      "text": "Dead. Of course.",
+      "file": "eed79b33.mp3"
+    },
+    "9ed14b89": {
+      "speaker": "NARRATOR",
+      "text": "The last train. It lets him out into a station the colour of an old bruise. Nobody else gets off.",
+      "file": "9ed14b89.mp3"
+    },
+    "1e61a98e": {
+      "speaker": "NARRATOR",
+      "text": "The landline. Nobody rings that line. The doctor says nobody rings that line.",
+      "file": "1e61a98e.mp3"
+    },
+    "8eb07915": {
+      "speaker": "THOMAS",
+      "text": "Silent now. It said what it came to say.",
+      "file": "8eb07915.mp3"
+    },
+    "ea9291c1": {
+      "speaker": "EILEEN",
+      "text": "Thomas.",
+      "file": "ea9291c1.mp3"
+    },
+    "bb88c639": {
+      "speaker": "EILEEN",
+      "text": "Don't ask where I am. You always ask, and it always hurts you.",
+      "file": "bb88c639.mp3"
+    },
+    "1a0ff188": {
+      "speaker": "EILEEN",
+      "text": "Find the note. My old flat. Eight-oh-seven. You remember the number.",
+      "file": "1a0ff188.mp3"
+    },
+    "cab3682b": {
+      "speaker": "NARRATOR",
+      "text": "A click. A dial tone. A year of silence, resumed.",
+      "file": "cab3682b.mp3"
+    },
+    "dc6c573b": {
+      "speaker": "NARRATOR",
+      "text": "He sat here with her once, both of them laughing at nothing, waiting for a train they didn't mind missing.",
+      "file": "dc6c573b.mp3"
+    },
+    "73dc6c36": {
+      "speaker": "NARRATOR",
+      "text": "It hums. It glows. It takes exact change only, and he has none of anything exact tonight.",
+      "file": "73dc6c36.mp3"
+    },
+    "9c84b3f4": {
+      "speaker": "NARRATOR",
+      "text": "Eleven-forty. It has been eleven-forty since he stepped off the train. Maybe longer.",
+      "file": "9c84b3f4.mp3"
+    },
+    "2358f9c2": {
+      "speaker": "NARRATOR",
+      "text": "Up the tiled stairs, past the dead ticket window, into the rain.",
+      "file": "2358f9c2.mp3"
+    },
+    "a9c5480f": {
+      "speaker": "NARRATOR",
+      "text": "Eleven-forty. The last block home. Rain the exact temperature of being alone. The prescription bag has gone soft in his pocket.",
+      "file": "a9c5480f.mp3"
+    },
+    "8137ec7f": {
+      "speaker": "NARRATOR",
+      "text": "Rain has been washing this car for a long time. The tax disc expired in a different life.",
+      "file": "8137ec7f.mp3"
+    },
+    "48724a41": {
+      "speaker": "THOMAS",
+      "text": "Dead line. Of course. The only phone that rings tonight is hers.",
+      "file": "48724a41.mp3"
+    },
+    "64be03b3": {
+      "speaker": "THOMAS",
+      "text": "No. Not back inside. The station.",
+      "file": "64be03b3.mp3"
+    },
+    "0e679c70": {
+      "speaker": "THOMAS",
+      "text": "Not tonight. Tonight ends at home.",
+      "file": "0e679c70.mp3"
+    },
+    "8aeaf440": {
+      "speaker": "NARRATOR",
+      "text": "The platform is empty except for the rain that followed him down — and the shape at the far end of it.",
+      "file": "8aeaf440.mp3"
+    },
+    "4b04b61b": {
+      "speaker": "NARRATOR",
+      "text": "The key. The lift. The door. He gets exactly as far as the hallway light switch — and the floor comes up to meet him.",
+      "file": "4b04b61b.mp3"
+    },
+    "059bdd38": {
+      "speaker": "NARRATOR",
+      "text": "Two gray walls, facing each other. White light lives in their seams like something breathing.",
+      "file": "059bdd38.mp3"
+    },
+    "40e56eed": {
+      "speaker": "NARRATOR",
+      "text": "Arches. Behind each pane of tinted glass: something kept. Something like a dream, pinned.",
+      "file": "40e56eed.mp3"
+    },
+    "c82931cd": {
+      "speaker": "NARRATOR",
+      "text": "A shape drifts down the corridor — long hair moving as if underwater. It stops at an arch. It looks in.",
+      "file": "c82931cd.mp3"
+    },
+    "fb9df3e6": {
+      "speaker": "NARRATOR",
+      "text": "The arch opens.",
+      "file": "fb9df3e6.mp3"
+    },
+    "d2da965a": {
+      "speaker": "NARRATOR",
+      "text": "A being floats out on thin matter, laid flat, as if on a stretcher. Then — it sits up.",
+      "file": "d2da965a.mp3"
+    },
+    "8a9c3db6": {
+      "speaker": "NARRATOR",
+      "text": "Space folds. A tunnel of tar and brick — a throat that yells for escape — the tar reaching, reaching, for a figure on the far side.",
+      "file": "8a9c3db6.mp3"
+    },
+    "ad93dbbe": {
+      "speaker": "NARRATOR",
+      "text": "Back in the gray room. The arches stand open now — empty. Black voids where the dreams were kept.",
+      "file": "ad93dbbe.mp3"
+    },
+    "b98a4427": {
+      "speaker": "NARRATOR",
+      "text": "The shadow bends over the being. In its hand: a needle.",
+      "file": "b98a4427.mp3"
+    },
+    "29352a21": {
+      "speaker": "NARRATOR",
+      "text": "Top. Bottom. Under. Between the marrow. The floor learns a new color.",
+      "file": "29352a21.mp3"
+    },
+    "a1b945d6": {
+      "speaker": "NARRATOR",
+      "text": "A year since Eileen. He wakes where he fell asleep: in the chair, in his coat, with the lamp still on.",
+      "file": "a1b945d6.mp3"
+    },
+    "acc3da31": {
+      "speaker": "NARRATOR",
+      "text": "Chained for the night. The night porter quit in March; the chain didn't.",
+      "file": "acc3da31.mp3"
+    },
+    "7378cd61": {
+      "speaker": "NARRATOR",
+      "text": "The rain has thinned. A crescent moon between the fire escapes. Sirens somewhere on the main road, going the other way.",
+      "file": "7378cd61.mp3"
+    },
+    "02f3b1a1": {
+      "speaker": "NARRATOR",
+      "text": "The alley. Rain doing what rain does to garbage. The Old Restock Door waits at the far end.",
+      "file": "02f3b1a1.mp3"
+    },
+    "0d76c4e7": {
+      "speaker": "NARRATOR",
+      "text": "Eleven-forty here too. The whole building has agreed on the time and stopped there.",
+      "file": "0d76c4e7.mp3"
+    },
+    "e6b1db1e": {
+      "speaker": "THOMAS",
+      "text": "He doesn't ring it. A year ago there would have been someone to answer.",
+      "file": "e6b1db1e.mp3"
+    },
+    "078d2717": {
+      "speaker": "NARRATOR",
+      "text": "Open to last October. The pen has rolled into the gutter of the page and stayed there.",
+      "file": "078d2717.mp3"
+    },
+    "f27ce404": {
+      "speaker": "NARRATOR",
+      "text": "Closed for repairs in a year that never came. The lift is the only way this building goes up.",
+      "file": "f27ce404.mp3"
+    },
+    "4b33368b": {
+      "speaker": "NARRATOR",
+      "text": "A floor plan gone yellow. Twenty-one floors of other people's lives, and two flats that matter: 8001, and the roof.",
+      "file": "4b33368b.mp3",
+      "spoken": "A floor plan gone yellow. Twenty-one floors of other people's lives, and two flats that matter: eight-oh-one, and the roof."
+    },
+    "89a5b37b": {
+      "speaker": "NARRATOR",
+      "text": "A dry click. Whatever it used to ring is long past ringing.",
+      "file": "89a5b37b.mp3"
+    },
+    "4e53a2ae": {
+      "speaker": "THOMAS",
+      "text": "Her key. His hands remember how a lock gives.",
+      "file": "4e53a2ae.mp3"
+    },
+    "7cdee563": {
+      "speaker": "NARRATOR",
+      "text": "Locked. Old brass. The kind of lock a small key with a worn head would fit.",
+      "file": "7cdee563.mp3"
+    },
+    "41eb744d": {
+      "speaker": "NARRATOR",
+      "text": "A padlock gone orange with rust. Whatever is open past the fence, it isn't open to him.",
+      "file": "41eb744d.mp3"
+    },
+    "98a525d6": {
+      "speaker": "THOMAS",
+      "text": "Not yet. Whatever she left me is in these boxes.",
+      "file": "98a525d6.mp3"
+    },
+    "54003fd8": {
+      "speaker": "NARRATOR",
+      "text": "The rain has thinned to a hiss. A crescent moon. Sirens on the main road, far off, no business of his.",
+      "file": "54003fd8.mp3"
+    },
+    "9eb3f438": {
+      "speaker": "NARRATOR",
+      "text": "It catches. It coughs. It runs. The bulb overhead remembers its job—",
+      "file": "9eb3f438.mp3",
+      "spoken": "It catches. It coughs. It runs. The bulb overhead remembers its job…"
+    },
+    "816f1261": {
+      "speaker": "NARRATOR",
+      "text": "Six boxes. He stops to steady his hands. Match the three wall symbols to the lids. Recovered items are safe; six fresh tries remain.",
+      "file": "816f1261.mp3"
+    },
+    "55d45a1a": {
+      "speaker": "NARRATOR",
+      "text": "Six wrong lids. His hands stop working, and the room goes out like a match. When it comes back he is at the door, the torch is weaker, and the marks have sunk back into the brick.",
+      "file": "55d45a1a.mp3"
+    },
+    "8d819a91": {
+      "speaker": "THOMAS",
+      "text": "TERRACE. Her lettering on the fob.",
+      "file": "8d819a91.mp3"
+    },
+    "50ade9b0": {
+      "speaker": "NARRATOR",
+      "text": "A second fragment. The edge of a key begins to emerge.",
+      "file": "50ade9b0.mp3"
+    },
+    "e409033b": {
+      "speaker": "NARRATOR",
+      "text": "Dust, old packing paper. No trace of her. The marks on the walls are worth another look, under the torch.",
+      "file": "e409033b.mp3"
+    },
+    "6d8d9a85": {
+      "speaker": "NARRATOR",
+      "text": "A hallway that was never on any floor plan. At the end of it: her shape, already walking away. Behind him, the lights are going out.",
+      "file": "6d8d9a85.mp3"
+    },
+    "6fcb57a0": {
+      "speaker": "NARRATOR",
+      "text": "The dark closes over him — and the corridor begins again. She is exactly as far away as before.",
+      "file": "6fcb57a0.mp3"
+    },
+    "90cbf0f0": {
+      "speaker": "NARRATOR",
+      "text": "He wakes on the restock-room floor. The walls have changed their minds: old brick, moss in the mortar, and boxes. Twenty-four boxes that were not here before.",
+      "file": "90cbf0f0.mp3"
+    },
+    "07a640e1": {
+      "speaker": "NARRATOR",
+      "text": "Chained to nothing. Wet tyre tracks long dried. Somebody rode home tonight and is already asleep.",
+      "file": "07a640e1.mp3"
+    },
+    "d10e81ce": {
+      "speaker": "NARRATOR",
+      "text": "Behind it: a television arguing with itself.",
+      "file": "d10e81ce.mp3"
+    },
+    "5dff5fa8": {
+      "speaker": "NARRATOR",
+      "text": "Behind it: two voices, taking turns being the loud one.",
+      "file": "5dff5fa8.mp3"
+    },
+    "e5058d07": {
+      "speaker": "NARRATOR",
+      "text": "Behind it: a baby, refusing the whole idea of night.",
+      "file": "e5058d07.mp3"
+    },
+    "5bb80eb3": {
+      "speaker": "NARRATOR",
+      "text": "Locked. A chain slides on the other side.",
+      "file": "5bb80eb3.mp3"
+    },
+    "3493f443": {
+      "speaker": "NARRATOR",
+      "text": "Locked. Someone turns their TV up.",
+      "file": "3493f443.mp3"
+    },
+    "1ed88f5a": {
+      "speaker": "NARRATOR",
+      "text": "The two of them, on this roof. The two of them laughing. Her cardigan, his old coat. A whole evening he had forgotten how to remember.",
+      "file": "1ed88f5a.mp3"
+    },
+    "fd95f120": {
+      "speaker": "THOMAS",
+      "text": "There's something on the door. Take it first. It's them.",
+      "file": "fd95f120.mp3"
+    },
+    "2453f0f3": {
+      "speaker": "NARRATOR",
+      "text": "The roof. Rain in his collar within three steps. The city below is a rumor of light through cloud.",
+      "file": "2453f0f3.mp3"
+    },
+    "349e4476": {
+      "speaker": "NARRATOR",
+      "text": "Locked. TERRACE — the key from the boxes.",
+      "file": "349e4476.mp3"
+    },
+    "4fbf842d": {
+      "speaker": "NARRATOR",
+      "text": "The dial creeps. Something in this building is still hungry. Below the meter — a glint.",
+      "file": "4fbf842d.mp3"
+    },
+    "52e8dfab": {
+      "speaker": "NARRATOR",
+      "text": "One fan turns, slow as a second hand. Twenty-one floors of other people's warm rooms, exhaled here.",
+      "file": "52e8dfab.mp3"
+    },
+    "ee0b70d9": {
+      "speaker": "NARRATOR",
+      "text": "Every aerial on this roof leans toward a broadcast that ended years ago. Nobody has climbed up to correct them.",
+      "file": "ee0b70d9.mp3"
+    },
+    "c0b9d027": {
+      "speaker": "NARRATOR",
+      "text": "It has played what it kept. The cylinder rests.",
+      "file": "c0b9d027.mp3"
+    },
+    "aba1ead0": {
+      "speaker": "NARRATOR",
+      "text": "Four brass chimes, scattered over the roof, wired back to this box. It wants them struck in her order.",
+      "file": "aba1ead0.mp3"
+    },
+    "5de21699": {
+      "speaker": "NARRATOR",
+      "text": "The tank is full. The pipes have said their piece.",
+      "file": "5de21699.mp3"
+    },
+    "0d48c61f": {
+      "speaker": "NARRATOR",
+      "text": "Somewhere under the roof, water changes its mind. The tank drinks. Something small knocks against the inside as it rises.",
+      "file": "0d48c61f.mp3"
+    },
+    "ec3bad21": {
+      "speaker": "NARRATOR",
+      "text": "A shudder in the pipe. The right start — two drops.",
+      "file": "ec3bad21.mp3"
+    },
+    "ad720606": {
+      "speaker": "NARRATOR",
+      "text": "Water moves. One after two. One pipe left.",
+      "file": "ad720606.mp3"
+    },
+    "37d806e8": {
+      "speaker": "NARRATOR",
+      "text": "A gurgle, then nothing — it drains back. The rain knows the order. So does the note by the roof door.",
+      "file": "37d806e8.mp3"
+    },
+    "4838bd00": {
+      "speaker": "NARRATOR",
+      "text": "It lies at the bottom of the dry tank, out of reach. The pipes. Fill it.",
+      "file": "4838bd00.mp3"
+    },
+    "211bc221": {
+      "speaker": "NARRATOR",
+      "text": "The chime hangs in the rain. The box's cylinder turns a notch.",
+      "file": "211bc221.mp3"
+    },
+    "84270f3d": {
+      "speaker": "NARRATOR",
+      "text": "Two. The song is finding its feet.",
+      "file": "84270f3d.mp3"
+    },
+    "a9cd24f9": {
+      "speaker": "NARRATOR",
+      "text": "Three. One left — where the song always ended.",
+      "file": "a9cd24f9.mp3"
+    },
+    "085ef4e6": {
+      "speaker": "NARRATOR",
+      "text": "A sour note. The cylinder resets. The notes by the generator and roof door describe the order. Listen for the rising final tone.",
+      "file": "085ef4e6.mp3"
+    },
+    "dc19a71b": {
+      "speaker": "NARRATOR",
+      "text": "The box plays. Eight notes, thin and bright, a lullaby pushing back the rain — the song she hummed with her shoulder against his.",
+      "file": "dc19a71b.mp3"
+    },
+    "4f262373": {
+      "speaker": "NARRATOR",
+      "text": "And there — where the parapet turns — the ledge. Their ledge. Cleared of rain, as if someone kept it swept. As if it had been waiting all year.",
+      "file": "4f262373.mp3"
+    },
+    "7020f8cc": {
+      "speaker": "THOMAS",
+      "text": "Not like this. There's a frame with nothing in it, back on the eighth floor. I know now what goes in it.",
+      "file": "7020f8cc.mp3"
+    },
+    "300dddae": {
+      "speaker": "NARRATOR",
+      "text": "The two of them, on the roof. Back on its wall.",
+      "file": "300dddae.mp3"
+    },
+    "c26c09ea": {
+      "speaker": "NARRATOR",
+      "text": "He stands the frame up and gives the photograph back its wall. The two of them, on the roof. Complete — and something falls from behind the backing board.",
+      "file": "c26c09ea.mp3"
+    },
+    "365b5f46": {
+      "speaker": "NARRATOR",
+      "text": "He stopped being able to look at it. Face-down for a year — an empty frame under the dust.",
+      "file": "365b5f46.mp3"
+    },
+    "afbfa25f": {
+      "speaker": "NARRATOR",
+      "text": "The four-part key turns like it was oiled yesterday. Inside: photographs. A dried flower. A ring box. And a letter with his name on it — her exact hand.",
+      "file": "afbfa25f.mp3"
+    },
+    "3b6f75f3": {
+      "speaker": "THOMAS",
+      "text": "If there is time left — come. Then there is no time to lose.",
+      "file": "3b6f75f3.mp3"
+    },
+    "844d4179": {
+      "speaker": "NARRATOR",
+      "text": "The key. It's in his hand. It has been the whole year, in pieces.",
+      "file": "844d4179.mp3"
+    },
+    "1e7d9b8e": {
+      "speaker": "NARRATOR",
+      "text": "Locked. A strange slot — not for one key but for something assembled. A four-part key.",
+      "file": "1e7d9b8e.mp3"
+    },
+    "5df63c4b": {
+      "speaker": "NARRATOR",
+      "text": "On the table, his hands do the only certain work they've done all year: four pieces, one shape. A key. HER safe. The wardrobe. The bedroom.",
+      "file": "5df63c4b.mp3"
+    },
+    "d30089cf": {
+      "speaker": "NARRATOR",
+      "text": "Dark. Its brothers uptown still hum. Down here even the machines have given up.",
+      "file": "d30089cf.mp3"
+    },
+    "eef9107b": {
+      "speaker": "NARRATOR",
+      "text": "Eleven-forty-seven. Seven minutes have passed all night. He doesn't ask which seven.",
+      "file": "eef9107b.mp3"
+    },
+    "f93f274c": {
+      "speaker": "NARRATOR",
+      "text": "Wind first — the tunnel exhales. Then light on the rails. The train she has been waiting for, all year.",
+      "file": "f93f274c.mp3"
+    },
+    "a7f09334": {
+      "speaker": "NARRATOR",
+      "text": "The doors open. She does not look back — she has never once looked back — she steps aboard, and the long hair settles, like water going still.",
+      "file": "a7f09334.mp3"
+    },
+    "d1965b05": {
+      "speaker": "NARRATOR",
+      "text": "Thomas. A seat across from an empty one. The train to her hometown.",
+      "file": "d1965b05.mp3"
+    },
+    "0ceca7c4": {
+      "speaker": "THOMAS",
+      "text": "If there is time left. Just to sit beside her.",
+      "file": "0ceca7c4.mp3"
+    },
+    "dd19dad8": {
+      "speaker": "NARRATOR",
+      "text": "The button is dead. The car itself seems undecided about the ground floor.",
+      "file": "dd19dad8.mp3"
+    },
+    "2a6ad403": {
+      "speaker": "NARRATOR",
+      "text": "Dead. Whatever wakes this button hasn't happened yet.",
+      "file": "2a6ad403.mp3"
+    },
+    "b700a7c8": {
+      "speaker": "NARRATOR",
+      "text": "The 21st floor is loud with other people's lives: a couple mid-argument, a baby refusing the whole idea of night.",
+      "file": "b700a7c8.mp3"
+    },
+    "ae54f04f": {
+      "speaker": "THOMAS",
+      "text": "Four hundred of them. Her face looks wrong on every one. Photocopies eat the eyes first.",
+      "file": "ae54f04f.mp3"
+    },
+    "34038fcc": {
+      "speaker": "THOMAS",
+      "text": "There it goes.",
+      "file": "34038fcc.mp3"
+    },
+    "b7f83df7": {
+      "speaker": "NARRATOR",
+      "text": "Gone. The corridor keeps the shape of her for a second, the way a bell keeps a note.",
+      "file": "b7f83df7.mp3"
+    }
+  }
+}
