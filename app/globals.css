@@ -179,3 +179,9 @@
 @media(max-width:700px){#journalBox{flex-direction:column;height:85dvh;max-height:85dvh}#journalBox>div:first-child{width:100%!important;flex:0 0 38%;overflow:hidden}#jHead{padding-right:95px;letter-spacing:1px;min-height:44px}#jList{width:100%;border-right:0;border-bottom:1px solid #586052}#jRead{padding:20px;flex:1;min-height:0}#journalClose{top:6px}#displaySettings{gap:14px}#pauseBox{max-height:90dvh}#objective{max-width:75vw}}
 #menuToggle{bottom:48px;right:18px;color:#c5cbbb}
 #subtitle{background:linear-gradient(transparent,rgba(0,0,0,.5));font-size:17px}#hud:has(.overlay.show) #menuToggle{visibility:hidden}
+
+.game-root.cine::before,.game-root.cine::after{content:"";position:absolute;left:0;right:0;height:11vh;background:#000;z-index:42;pointer-events:none}
+.game-root.cine::before{top:0}.game-root.cine::after{bottom:0}
+.game-root.cine #subtitle{bottom:13vh}.game-root.cine #objective,.game-root.cine #reticle,.game-root.cine #battery,.game-root.cine #inv,.game-root.cine #journalHint{visibility:hidden}
+#cineSkip{display:none;position:absolute;left:50%;bottom:3.4vh;transform:translateX(-50%);z-index:43;min-height:44px;background:#111;color:#ddd;border:1px solid #444;padding:6px 14px}
+.game-root.cine #cineSkip.on{display:block}

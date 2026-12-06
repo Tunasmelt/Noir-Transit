@@ -41,9 +41,19 @@ test('runtime audio cues match the recorded asset lists',()=>{
 });
 test('engine builds all 11 zones and 24 crates',()=>assert.equal(run('Object.keys(zoneGroups).length===11&&crates.length===24'),true));
 test('widescreen projection retains aspect',()=>assert.equal(run('camera.aspect===1280/720&&CFG.RW===427'),true));
-test('station treads match the walking surface',()=>{for(let i=0;i<6;i++)assert.ok(Math.abs(run(`ZONES.arrival.ground(${918+(i+.5)*3.2/6},3.4)`)-(i+1)*.183)<.001);assert.equal(run('ZONES.arrival.ground(919,1)'),0);});
+test('arrival uses the flat November doorway and the street uses an open sunken shaft',()=>{
+ const state=run('({ground:ZONES.arrival.ground?.(921,3.4)||0,exit:interactables.find(e=>e.zone==="arrival"&&e.prompt==="Up to the street").mesh.position.y,rail:colliders.find(c=>c.zone==="street"&&c.tag==="metroRail").minX,cars:fxCars.length,walkers:fxWalkers.length})');
+ assert.equal(state.ground,0);
+ assert.equal(state.exit,1.1);
+ assert.ok(state.rail<-93&&state.rail>-95);
+ assert.equal(state.cars,5);
+ assert.equal(state.walkers,4);
+});
 test('roof steps and landing have matching heights',()=>{for(let i=0;i<4;i++)assert.ok(Math.abs(run(`ZONES.floor21.ground(616,${3.45+i*.3})`)-(i+1)*.15)<.001);assert.equal(run('ZONES.floor21.ground(616,5.4)'),.6);});
-test('porch treads meet door threshold without floating',()=>{for(let i=0;i<5;i++)assert.ok(Math.abs(run(`ZONES.street.ground(-96,${1.38+i*.36})`)-(1-i*.2))<.001);});
+test('November stoop treads meet the .44m door threshold',()=>{
+ for(const [z,height] of [[.2,.44],[.82,.28],[1.18,.14],[1.6,0]])
+    assert.equal(run('ZONES.street.ground(-96,'+z+')'),height);
+});
 test('doors have a number plate on each face',()=>assert.equal(run('d8001.children.filter(c=>c.geometry?.type==="PlaneGeometry").length'),2));
 test('no invisible crate blockers before transformation',()=>assert.equal(run('crates.every(c=>!c.userData.collider.on)&&!isWorldVisible(crates[0])'),true));
 const initial=run('captureState()');
@@ -87,7 +97,7 @@ test('photo route works without ledge conversation; four pieces form key',()=>{
 });
 test('safe letter opens metro and ending B completes',()=>{
  run('safeProp.userData.ix.fn();');flush(); assert.equal(run('GS.metroOpen&&collected.has("n_letter")'),true);
- run('endingB()');flush();assert.equal(elements.get('endTitle').textContent,'TRANSIT');
+ run('endingB()');flush();flush();flush();flush();assert.equal(elements.get('endTitle').textContent,'TRANSIT');
 });
 test('loading late save cannot resurrect consumed puzzle pieces',()=>{
  run('globalThis.late=captureState();applyState(late);');assert.equal(run('!piece1.visible&&!piece3Mesh.visible'),true);
@@ -170,6 +180,30 @@ test('the tar tunnel shows only during its dream beat',()=>{
  run('dream1Sequence(); for(let i=0;i<6;i++)dreamNext();');assert.equal(run('tarTunnel.visible'),true);
  run('dreamNext();');assert.equal(run('tarTunnel.visible'),false);
  run('dreamSteps=null; figure.visible=false;');flush();
+});
+test('the roof camera returns to the player on Ending B and clears when a save loads',()=>{
+ run('setZone("terrace"); running=true; player.seated=false; player.x=719.6; player.z=15.5; player.yaw=Math.PI; player.pitch=0; ledgeChoice(); $("choiceA").onclick();');
+ assert.equal(run('uiOpen==="ledge"&&!!ledgeView.motion'),true);
+ run('tickLedgeCamera(3.6)');
+ assert.equal(run('uiOpen==="choice"&&ledgeView.pose[2]>LEDGE.z&&player.z===15.5'),true);
+ run('$("choiceB").onclick(); tickLedgeCamera(2)');
+ assert.equal(run('GS.ending==="B"&&!ledgeView.pose&&uiOpen===null&&player.z===15.5'),true);
+ run('const beforeLedge=captureState(); ledgeChoice(); $("choiceA").onclick(); applyState(beforeLedge)');
+ assert.equal(run('!ledgeView.motion&&!ledgeView.pose&&uiOpen===null&&player.z===15.5'),true);
+});
+test('the street reveal looks out at the avenue before returning control facing Haldane',()=>{
+ run('setZone("street"); player.x=-92; player.z=25.2; player.yaw=.15; player.pitch=0; streetReveal(); tickLedgeCamera(1)');
+ assert.equal(run('uiOpen==="street-look"&&Math.cos(ledgeView.pose[3])<-.99'),true);
+ run('tickLedgeCamera(2.1)');
+ assert.equal(run('!uiOpen&&!ledgeView.pose&&player.yaw===.15&&player.z===25.2'),true);
+});
+test('a puzzle note responds to the torch within the beam and falls dark when it moves away',()=>{
+ run('setZone("floor8"); camera.position.set(21.9,1.35,6.4); camera.rotation.set(0,-Math.PI/2,0); torchOn=false; updateClueLighting(1)');
+ assert.equal(run('fnote.material.emissiveIntensity===0'),true);
+ run('torchOn=true; updateClueLighting(1)');
+ assert.ok(run('fnote.material.emissiveIntensity>.6'));
+ run('camera.rotation.y=Math.PI/2; updateClueLighting(1); torchOn=false');
+ assert.equal(run('fnote.material.emissiveIntensity===0'),true);
 });
 test('React unmount releases timers, render resources and listeners',()=>{
  assert.equal(run('disposed'),false);

@@ -151,13 +151,9 @@ function extract(src) {
 
 /* The human-readable checklist: every voice line and sound effect, what to paste
  * into ElevenLabs and the exact file name to save the download as. */
-const VOICES = {
-  NARRATOR: "Quiet, close, unhurried male narrator; low and dry, noir without the gravel. Third person, never theatrical.",
-  THOMAS: "Tired man in his fifties; flat, worn, slightly hoarse. Speaks to himself, almost under his breath.",
-  EILEEN: "Soft, calm woman in her forties; gentle and a little distant. Generate clean: the telephone effect is added in the engine.",
-};
 function generationList(lines, found) {
   const sfx = JSON.parse(fs.readFileSync(SFX, "utf8"));
+  const voiceDirection = require("./voice-direction.json");
   const order = {}; // first appearance in the source, so the list follows the game roughly in order
   found.forEach((f, i) => { const id = lineId(f.who, f.text); if (!(id in order)) order[id] = i; });
   const ids = Object.keys(lines).sort((a, b) => order[a] - order[b]);
@@ -171,15 +167,15 @@ function generationList(lines, found) {
   out.push("- **File names matter.** The game finds each clip by its file name, so save every download under the exact name in the first column. MP3.", "");
 
   out.push("## Part 1: voice lines (Text to Speech)", "");
-  out.push("Pick one voice per speaker and keep it for every line of that speaker. Paste the text exactly as written; where a flat number is spelled out (\"eight-oh-one\"), that is deliberate.", "");
+  out.push("Keep the spoken text exact. Direct each scene with the performance notes and preserve the cast across takes.", "");
   for (const sp of ["NARRATOR", "THOMAS", "EILEEN", ...new Set(ids.map((id) => lines[id].speaker))].filter((s, i, a) => a.indexOf(s) === i)) {
     const mine = ids.filter((id) => lines[id].speaker === sp);
     if (!mine.length) continue;
     const chars = mine.reduce((n, id) => n + (lines[id].spoken || lines[id].text).length, 0);
     out.push(`### ${sp[0] + sp.slice(1).toLowerCase()}: ${mine.length} lines, ${chars} characters`, "");
-    if (VOICES[sp]) out.push(`Voice: ${VOICES[sp]}`, "");
-    out.push("| # | Save as | Text to paste |", "|---|---|---|");
-    mine.forEach((id, i) => out.push(`| ${i + 1} | \`${lines[id].file}\` | ${cell(lines[id].spoken || lines[id].text)} |`));
+    if (voiceDirection.cast[sp]) out.push(`Voice: ${voiceDirection.cast[sp]}`, "");
+    out.push("| # | Save as | Spoken dialogue | Performance direction |", "|---|---|---|---|");
+    mine.forEach((id, i) => out.push(`| ${i + 1} | \`${lines[id].file}\` | ${cell(lines[id].spoken || lines[id].text)} | ${cell(voiceDirection.lines[id] || "Direction pending")} |`));
     out.push("");
   }
 

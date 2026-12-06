@@ -145,6 +145,11 @@
       "text": "One plate. One cup. You can count a year in dishes.",
       "file": "b6ff74e2.mp3"
     },
+    "9f44015f": {
+      "speaker": "NARRATOR",
+      "text": "Rain on the glass. The city carries on below, lit and indifferent, exactly as it did the night she left.",
+      "file": "9f44015f.mp3"
+    },
     "29576a81": {
       "speaker": "THOMAS",
       "text": "Every spine is hers. This is what she looked like before me.",
@@ -154,27 +159,6 @@
       "speaker": "THOMAS",
       "text": "Her scarf. A paperback with her place still kept. I open a box, any box, and I look for her in it.",
       "file": "2bd92096.mp3"
-    },
-    "2af617ae": {
-      "speaker": "NARRATOR",
-      "text": "Taped, labeled in her hand: KITCHEN — BOOKS — WINTER. The move into 8001, after they married. She never unpacked the last of these.",
-      "file": "2af617ae.mp3",
-      "spoken": "Taped, labeled in her hand: KITCHEN — BOOKS — WINTER. The move into eight-oh-one, after they married. She never unpacked the last of these."
-    },
-    "67e50ff4": {
-      "speaker": "NARRATOR",
-      "text": "Both of them, here. Nobody took one away in this flat.",
-      "file": "67e50ff4.mp3"
-    },
-    "3dd470d5": {
-      "speaker": "NARRATOR",
-      "text": "Hangers. Dust. The shape of clothes that left.",
-      "file": "3dd470d5.mp3"
-    },
-    "aef00310": {
-      "speaker": "NARRATOR",
-      "text": "Unplugged. Propped open with a spoon so it wouldn't grow anything. She thought of things like that.",
-      "file": "aef00310.mp3"
     },
     "35db36af": {
       "speaker": "NARRATOR",
@@ -190,6 +174,32 @@
       "speaker": "NARRATOR",
       "text": "Grocery lists. A dentist's number. The archaeology of an ordinary life.",
       "file": "b1b9a8fc.mp3"
+    },
+    "aef00310": {
+      "speaker": "NARRATOR",
+      "text": "Unplugged. Propped open with a spoon so it wouldn't grow anything. She thought of things like that.",
+      "file": "aef00310.mp3"
+    },
+    "67e50ff4": {
+      "speaker": "NARRATOR",
+      "text": "Both of them, here. Nobody took one away in this flat.",
+      "file": "67e50ff4.mp3"
+    },
+    "3dd470d5": {
+      "speaker": "NARRATOR",
+      "text": "Hangers. Dust. The shape of clothes that left.",
+      "file": "3dd470d5.mp3"
+    },
+    "2af617ae": {
+      "speaker": "NARRATOR",
+      "text": "Taped, labeled in her hand: KITCHEN — BOOKS — WINTER. The move into 8001, after they married. She never unpacked the last of these.",
+      "file": "2af617ae.mp3",
+      "spoken": "Taped, labeled in her hand: KITCHEN — BOOKS — WINTER. The move into eight-oh-one, after they married. She never unpacked the last of these."
+    },
+    "eef86d8f": {
+      "speaker": "NARRATOR",
+      "text": "Cleared, except for a ring where a cup stood every morning. She always sat facing the window.",
+      "file": "eef86d8f.mp3"
     },
     "ab7f86a3": {
       "speaker": "THOMAS",
@@ -220,6 +230,31 @@
       "speaker": "THOMAS",
       "text": "Dead. Of course.",
       "file": "eed79b33.mp3"
+    },
+    "c4fe1117": {
+      "speaker": "NARRATOR",
+      "text": "The last train of the night. Eleven stops, and he has been its only passenger for nine of them.",
+      "file": "c4fe1117.mp3"
+    },
+    "e7108171": {
+      "speaker": "NARRATOR",
+      "text": "Empty seats, each one still holding the shape of someone who got off.",
+      "file": "e7108171.mp3"
+    },
+    "97f46cf8": {
+      "speaker": "NARRATOR",
+      "text": "A year since Eileen. He still rides the line that runs under her street.",
+      "file": "97f46cf8.mp3"
+    },
+    "5f212ab7": {
+      "speaker": "THOMAS",
+      "text": "A prescription. A set of keys. Nothing else in these pockets worth the name.",
+      "file": "5f212ab7.mp3"
+    },
+    "f334c8f0": {
+      "speaker": "NARRATOR",
+      "text": "Haldane. End of the line.",
+      "file": "f334c8f0.mp3"
     },
     "9ed14b89": {
       "speaker": "NARRATOR",
@@ -271,10 +306,10 @@
       "text": "Eleven-forty. It has been eleven-forty since he stepped off the train. Maybe longer.",
       "file": "9c84b3f4.mp3"
     },
-    "2358f9c2": {
+    "ea016eac": {
       "speaker": "NARRATOR",
-      "text": "Up the tiled stairs, past the dead ticket window, into the rain.",
-      "file": "2358f9c2.mp3"
+      "text": "Through the station exit and into the rain.",
+      "file": "ea016eac.mp3"
     },
     "a9c5480f": {
       "speaker": "NARRATOR",
@@ -528,15 +563,15 @@
       "text": "Locked. TERRACE — the key from the boxes.",
       "file": "349e4476.mp3"
     },
+    "fdc0dbc6": {
+      "speaker": "NARRATOR",
+      "text": "He does not remember the stairs, or the lift. Only the eighth floor arriving, and his own door at the end of it.",
+      "file": "fdc0dbc6.mp3"
+    },
     "4fbf842d": {
       "speaker": "NARRATOR",
       "text": "The dial creeps. Something in this building is still hungry. Below the meter — a glint.",
       "file": "4fbf842d.mp3"
-    },
-    "52e8dfab": {
-      "speaker": "NARRATOR",
-      "text": "One fan turns, slow as a second hand. Twenty-one floors of other people's warm rooms, exhaled here.",
-      "file": "52e8dfab.mp3"
     },
     "ee0b70d9": {
       "speaker": "NARRATOR",
@@ -552,6 +587,16 @@
       "speaker": "NARRATOR",
       "text": "Four brass chimes, scattered over the roof, wired back to this box. It wants them struck in her order.",
       "file": "aba1ead0.mp3"
+    },
+    "0961cabc": {
+      "speaker": "NARRATOR",
+      "text": "Two dents in the slats, side by side. Rain has not filled them in.",
+      "file": "0961cabc.mp3"
+    },
+    "52e8dfab": {
+      "speaker": "NARRATOR",
+      "text": "One fan turns, slow as a second hand. Twenty-one floors of other people's warm rooms, exhaled here.",
+      "file": "52e8dfab.mp3"
     },
     "5de21699": {
       "speaker": "NARRATOR",
@@ -707,6 +752,11 @@
       "speaker": "THOMAS",
       "text": "Four hundred of them. Her face looks wrong on every one. Photocopies eat the eyes first.",
       "file": "ae54f04f.mp3"
+    },
+    "0034fc91": {
+      "speaker": "NARRATOR",
+      "text": "Heat through the steel. Somebody is frying onions for people who are not him. The door has no handle on this side.",
+      "file": "0034fc91.mp3"
     },
     "34038fcc": {
       "speaker": "THOMAS",
