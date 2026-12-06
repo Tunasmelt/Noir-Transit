@@ -154,11 +154,32 @@ test('dream beats can be stepped through with [E]',()=>{
  flush();assert.equal(run('beats===3&&dreamSteps===null'),true);
 });
 test('wall marks start faint and need the torch',()=>assert.equal(run('wallIcons.length===3&&wallIcons.every(d=>d.material.opacity<.1)'),true));
-test('long subtitles page by sentence and keep every word',()=>{
- const t="Six wrong lids. His hands stop working, and the room goes out like a match. When it comes back he is at the door, the torch is weaker, and the marks have sunk back into the brick.";
- const c=Array.from(run(`subChunks(${JSON.stringify(t)})`));
- assert.ok(c.length>1); assert.equal(c.join(' '),t);
- assert.equal(run('subChunks("Locked. The knob is cold.").length'),1);
+test('speech uses separate audio channels, and hints leave active speech alone',()=>{
+ const result=run(`(()=>{
+  const original=recordings.play, choices=[];
+  let stopped=0;
+  recordings.play=(path,options)=>{choices.push([options.voice,options.phone]); return {stop(){stopped++;}};};
+  try {
+    say(null,"Test narration.");
+    say("EILEEN — ON THE LINE","Test dialogue.");
+    const hint=showHint();
+    return choices.flat().join("|")+"|"+stopped+"|"+($("hintText").textContent===hint);
+  } finally { recordings.play=original; speech=null; }
+ })()`);
+ assert.equal(result,'narration|false|dialogue|true|1|true');
+});
+test('muting dialogue or narration leaves the other speech channel enabled',()=>{
+ assert.equal(run(`(()=>{
+  AU.dialogue={gain:{value:1}}; AU.narration={gain:{value:1}};
+  try {
+    SET.dialogue=false; applySettings();
+    const first=[AU.dialogue.gain.value,AU.narration.gain.value];
+    SET.dialogue=true; SET.narration=false; applySettings();
+    return first.concat(AU.dialogue.gain.value,AU.narration.gain.value).join(",");
+  } finally {
+    SET.dialogue=SET.narration=true; AU.dialogue=AU.narration=null; applySettings();
+  }
+ })()`),'0,1,1,0');
 });
 test('rebound keys map to their action and free the old key',()=>{
  assert.equal(run('SET.binds.use="KeyQ"; canonKey("KeyQ")+"|"+canonKey("KeyE")+"|"+canonKey("KeyX")'),'KeyE|null|KeyX');

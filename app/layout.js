@@ -1,4 +1,5 @@
 import "./globals.css";
+export const viewport = { viewportFit: "cover", themeColor: "#07070c" };
 export const metadata = {
   title: 'NOIR — "Transit"',
   description:

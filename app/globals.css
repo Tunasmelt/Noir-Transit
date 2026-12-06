@@ -4,7 +4,7 @@
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:"Courier New",monospace}
-  #c{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;cursor:crosshair}
+  #c{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;cursor:crosshair;touch-action:none}
 
   /* ---------- HUD ---------- */
   #hud{position:absolute;inset:0;pointer-events:none;color:var(--hud);text-shadow:0 0 6px rgba(0,0,0,.9),1px 1px 0 #000}
@@ -14,8 +14,8 @@
   #prompt{position:absolute;left:50%;top:58%;transform:translateX(-50%);font-size:14px;letter-spacing:2px;opacity:0;transition:opacity .12s}
   #prompt kbd{border:1px solid var(--hud);padding:1px 6px;margin-right:8px;border-radius:2px;font-size:12px}
   #reticle{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:rgba(200,200,190,.55);border-radius:50%}
-  #subtitle{position:absolute;bottom:120px;left:50%;transform:translateX(-50%);width:min(70ch,86vw);text-align:center;font-size:15px;line-height:1.6;color:#d7d2c2;font-style:italic}
-  #subtitle .who{font-style:normal;font-size:11px;letter-spacing:4px;color:var(--dim);display:block;margin-bottom:2px}
+  #hintText{position:absolute;bottom:120px;left:50%;transform:translateX(-50%);width:min(58ch,86vw);padding:8px 12px;text-align:center;font-size:14px;line-height:1.5;color:#e6dcc5;background:rgba(8,12,14,.82)}
+  #hintText:empty{display:none}
   #battery{position:absolute;bottom:24px;left:20px;width:110px}
   #battery .lbl{font-size:9px;letter-spacing:3px;color:var(--dim);margin-bottom:3px}
   #battery .bar{height:5px;border:1px solid var(--dim);padding:1px}
@@ -36,7 +36,7 @@
   /* ---------- Save / Load ---------- */
   #menuToggle{position:absolute;bottom:8px;right:110px;z-index:55;pointer-events:auto;font:10px "Courier New",monospace;letter-spacing:2px;color:#54606c;background:rgba(10,14,18,.55);border:1px solid #26303a;padding:4px 8px;cursor:pointer;user-select:none}
   #menuToggle:hover{color:var(--accent);border-color:var(--accent)}
-  #pauseBox{width:min(74ch,92vw);max-height:86vh;background:rgba(8,9,10,.96);border:1px solid #2a2e28;box-shadow:0 0 80px rgba(0,0,0,.9);display:flex;flex-direction:column}
+  #pauseBox{width:min(74ch,92vw);max-height:86vh;background:rgba(8,9,10,.96);color:#d3d6c9;border:1px solid #2a2e28;box-shadow:0 0 80px rgba(0,0,0,.9);display:flex;flex-direction:column}
   #pauseHead{padding:24px 38px 0}
   #pauseBox h2{font-size:15px;letter-spacing:8px;color:var(--hud);font-weight:normal;margin-bottom:4px}
   #pauseBox .pausesub{font-size:10px;letter-spacing:2px;color:var(--dim);margin-bottom:16px}
@@ -60,7 +60,7 @@
   .paper::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 26px,rgba(60,40,20,.06) 26px 27px);pointer-events:none}
   .paper h3{font-size:11px;letter-spacing:4px;color:#6a5a3a;margin-bottom:16px;font-weight:normal}
   .paper .digits{font-size:30px;letter-spacing:8px;text-align:center;margin:18px 0;color:#3a2c18}
-  .paper .close{position:absolute;top:10px;right:14px;font-size:11px;letter-spacing:2px;color:#7a6a4a;cursor:pointer}
+  .paper .close{position:absolute;top:8px;right:12px;padding:8px;border:0;background:transparent;font:11px "Courier New",monospace;letter-spacing:2px;color:#57452c;cursor:pointer}
   .paper em{color:#5a4426}
 
   /* dial pad */
@@ -175,13 +175,76 @@
 /* Visual audit: readable controls and a journal that fits narrow screens. */
 #journalBox{position:relative;min-height:360px}#journalClose{position:absolute;right:12px;top:10px;z-index:2;background:#161a16;border:1px solid #586052;color:#d8d0bc;padding:8px;cursor:pointer;font:11px monospace}#jRead{min-width:0;padding-top:52px;overflow:auto}#jList{width:100%;min-height:0}#jHead{color:#b6baa9}
 #displaySettings{border:1px solid #353e35;margin:4px 0 20px;padding:14px;display:flex;gap:20px;flex-wrap:wrap;font:12px monospace}#displaySettings legend{letter-spacing:3px;color:#c8a070}#displaySettings label{display:flex;align-items:center;gap:8px}#displaySettings select{background:#171d17;color:#d8d0bc;padding:5px;border:1px solid #586052}#displaySettings input{accent-color:#c8a070}
-#menuToggle,#journalToggle{font-size:12px;min-height:36px;background:rgba(8,12,11,.72)}.slot .ic svg{width:24px;height:24px}#objective{font-size:12px;color:#d1d4c4}#subtitles{background:linear-gradient(transparent,rgba(0,0,0,.5));font-size:17px}
+#menuToggle,#journalToggle{font-size:12px;min-height:36px;background:rgba(8,12,11,.72)}.slot .ic svg{width:24px;height:24px}#objective{font-size:12px;color:#d1d4c4}
 @media(max-width:700px){#journalBox{flex-direction:column;height:85dvh;max-height:85dvh}#journalBox>div:first-child{width:100%!important;flex:0 0 38%;overflow:hidden}#jHead{padding-right:95px;letter-spacing:1px;min-height:44px}#jList{width:100%;border-right:0;border-bottom:1px solid #586052}#jRead{padding:20px;flex:1;min-height:0}#journalClose{top:6px}#displaySettings{gap:14px}#pauseBox{max-height:90dvh}#objective{max-width:75vw}}
 #menuToggle{bottom:48px;right:18px;color:#c5cbbb}
-#subtitle{background:linear-gradient(transparent,rgba(0,0,0,.5));font-size:17px}#hud:has(.overlay.show) #menuToggle{visibility:hidden}
+.game-root:has(.overlay.show) #menuToggle{visibility:hidden}
+#spokenSettings{
+  display:flex;flex-wrap:wrap;gap:6px 18px;margin:4px 0 14px;padding:5px 12px;
+  border:1px solid #434a40;color:#e0e1d5;font:13px "Courier New",monospace
+}
+#spokenSettings legend{padding:0 5px;letter-spacing:2px;color:#d1a76e}
+#spokenSettings label{display:flex;align-items:center;min-height:44px;gap:8px;cursor:pointer}
+#spokenSettings input{width:20px;height:20px;accent-color:#c8a070}
 
 .game-root.cine::before,.game-root.cine::after{content:"";position:absolute;left:0;right:0;height:11vh;background:#000;z-index:42;pointer-events:none}
 .game-root.cine::before{top:0}.game-root.cine::after{bottom:0}
-.game-root.cine #subtitle{bottom:13vh}.game-root.cine #objective,.game-root.cine #reticle,.game-root.cine #battery,.game-root.cine #inv,.game-root.cine #journalHint{visibility:hidden}
+.game-root.cine #objective,.game-root.cine #reticle,.game-root.cine #battery,.game-root.cine #inv,.game-root.cine #journalHint,.game-root.cine #hintText{visibility:hidden}
 #cineSkip{display:none;position:absolute;left:50%;bottom:3.4vh;transform:translateX(-50%);z-index:43;min-height:44px;background:#111;color:#ddd;border:1px solid #444;padding:6px 14px}
 .game-root.cine #cineSkip.on{display:block}
+
+#touchUI{display:none}
+.game-root.touch-input.playing:not(.cine):not(:has(.overlay.show)) #touchUI{display:grid}
+@media (hover:none) and (pointer:coarse){
+  .game-root.playing:not(.cine):not(:has(.overlay.show)) #touchUI{display:grid}
+}
+#touchUI{
+  position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:max(12px,env(safe-area-inset-left));
+  right:max(12px,env(safe-area-inset-right));z-index:50;
+  grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;pointer-events:none
+}
+#touchMoveLabel{justify-self:start;padding:9px;background:rgba(8,12,14,.72);color:var(--hud);font-size:10px;letter-spacing:1px}
+.touchActions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#touchUI button{
+  min-width:48px;min-height:44px;padding:0 6px;border:1px solid #536055;background:rgba(10,15,16,.88);
+  color:#dde1d1;font:10px "Courier New",monospace;pointer-events:auto;touch-action:manipulation
+}
+#touchUI [data-touch="use"]{grid-column:span 2;color:#f5d99c;border-color:#b99559}
+#touchUI [aria-pressed="true"]{color:#151b16;background:#d6c49f;border-color:#d6c49f}
+
+@media (hover:none) and (pointer:coarse){
+  .game-root{inset:0;width:100%;height:100dvh}
+  .game-root #objective{top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));max-width:min(65vw,44ch)}
+  .game-root:not(.cine) #menuToggle{
+    top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));bottom:auto;
+    display:grid;place-items:center;min-height:44px;min-width:52px
+  }
+  #journalHint,#prompt kbd{display:none}
+  #prompt{width:min(80vw,50ch);text-align:center;font-size:12px;letter-spacing:1px}
+  #toast{top:max(65px,calc(env(safe-area-inset-top) + 52px));right:max(12px,env(safe-area-inset-right));max-width:50vw;font-size:10px}
+  #battery{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 36px);left:max(12px,env(safe-area-inset-left));width:88px}
+  #inv{display:flex;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 64px);left:max(12px,env(safe-area-inset-left));max-width:43vw;gap:3px;transform:none;justify-content:start}
+  #inv .slot:not(.full){display:none}
+  #inv .slot{width:34px;height:34px;letter-spacing:0;font-size:6px}
+  #inv .slot .ic svg{width:15px;height:15px}
+  #hintText{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 108px);font-size:13px}
+  .overlay{padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+  .overlay>div{max-width:100%;max-height:100%;overflow-y:auto;overscroll-behavior:contain}
+  .overlay button,#pauseBox .rowBtn,#calibSlider{min-height:44px}
+  #pauseBox{width:min(100%,580px);max-height:100%}
+  #pauseHead,#pauseScroll,#pauseBox .pauseFoot{padding-left:14px;padding-right:14px}
+  #pauseHead{padding-top:14px}
+  #pauseBox .pauseFoot{padding-top:8px;padding-bottom:8px;gap:8px}
+  #displaySettings{padding:10px;min-width:0}
+  #displaySettings label{min-height:40px;max-width:100%}
+  #displaySettings input[type="checkbox"]{width:20px;height:20px}
+  #journalBox{min-height:0}
+  #journalClose{min-width:62px}
+  .paper{width:min(100%,540px);padding:54px 20px 20px;transform:none}
+  #dialBox{padding:12px;width:min(100%,340px)}
+  #dialPad{gap:4px;margin-bottom:8px}
+  #dialPad button{padding:4px}
+  #calibA,#calibB,#calibC{max-width:20vw}
+  #cineSkip{bottom:max(12px,env(safe-area-inset-bottom))}
+  #endScreen{overflow:auto;padding:16px}
+}

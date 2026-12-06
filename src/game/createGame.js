@@ -6,8 +6,13 @@ export function createGame(root, THREE, opts={}) {
   const BASE=opts.base||"";
   const document=root.ownerDocument;
   const win=document.defaultView;
+  const touchDevice=win.matchMedia?.("(hover: none) and (pointer: coarse)")??{matches:false};
   let disposed=false, rendererResource=null, targetResource=null, audioResource=null;
-  const recordings=createRecordedAudio(BASE,win,()=>audioResource?.ctx,p=>{ const a=audioResource; if(!a)return null; return p.startsWith("/audio/voice/")?a.voice:/\/(rain|wind|station|train|tenants|genHum|siren)\.mp3$/.test(p)?a.amb:a.master; });
+  const recordings=createRecordedAudio(BASE,win,()=>audioResource?.ctx,(path,voice)=>{
+    const a=audioResource; if(!a)return null;
+    if(voice)return a[voice];
+    return /\/(rain|wind|station|train|tenants|genHum|siren)\.mp3$/.test(path)?a.amb:a.master;
+  });
   const renderScenes=[], timeouts=new Set(), intervals=new Set(), frames=new Set(), databases=new Set(), listeners=[];
   function listen(target,type,handler,options){ target.addEventListener(type,handler,options); listeners.push(()=>target.removeEventListener(type,handler,options)); }
   const addEventListener=(type,handler,options)=>listen(win,type,handler,options);
@@ -18,7 +23,7 @@ export function createGame(root, THREE, opts={}) {
   function requestAnimationFrame(fn){if(disposed)return 0;const id=win.requestAnimationFrame(t=>{frames.delete(id);if(!disposed)fn(t);});frames.add(id);return id;}
   function requestLock(){
     const canvas=root.querySelector('#c');
-    if(disposed||!canvas||win.matchMedia?.("(hover: none) and (pointer: coarse)").matches)return;
+    if(disposed||!canvas||touchDevice.matches||root.classList?.contains?.("touch-input"))return;
     try{canvas.requestPointerLock?.()?.catch?.(()=>{});}catch{}
   }
   function dispose(){
@@ -69,7 +74,7 @@ const CFG={
 /* ---------------- Settings (kept between sessions) and key bindings ---------------- */
 const SETTINGS_KEY="noir-transit.settings.v1";
 const DEFAULT_BINDS={fwd:"KeyW",back:"KeyS",left:"KeyA",right:"KeyD",run:"ShiftLeft",use:"KeyE",torch:"KeyF",journal:"Tab",hint:"KeyH"};
-const SET={brightness:1,grain:true,detail:240,vol:.8,volVoice:1,volSfx:1,volAmb:1,volMusic:.6,subSize:"m",subBack:false,calibrated:false,binds:{...DEFAULT_BINDS}};
+const SET={brightness:1,grain:true,detail:240,vol:.8,volVoice:1,volSfx:1,volAmb:1,volMusic:.6,dialogue:true,narration:true,calibrated:false,binds:{...DEFAULT_BINDS}};
 let storageOK=false;
 try{ storageOK=!!win.localStorage; const saved=JSON.parse(win.localStorage.getItem(SETTINGS_KEY)||"null");
   if(saved)Object.assign(SET,saved,{binds:{...DEFAULT_BINDS,...(saved.binds||{})}}); }catch{}
@@ -83,12 +88,16 @@ function canonKey(code){
 }
 
 /* ---------------- Audio (procedural Web Audio) ---------------- */
-const AU=audioResource={ctx:null,master:null,ringTimer:null,chaseN:null,out:null,amb:null,voice:null,music:null,
-  /* four buses under one output: effects (this.master, what every procedural sound connects to), ambience loops, voice, music */
+const AU=audioResource={ctx:null,master:null,ringTimer:null,chaseN:null,out:null,amb:null,voice:null,dialogue:null,narration:null,music:null,
+  /* Effects, ambience, voice and music share the master output. Dialogue and narration have their own switches. */
   init(){ if(this.ctx)return; const C=window.AudioContext||window.webkitAudioContext; this.ctx=new C();
     this.out=this.ctx.createGain(); this.out.gain.value=SET.vol; this.out.connect(this.ctx.destination);
     const bus=v=>{ const g=this.ctx.createGain(); g.gain.value=v; g.connect(this.out); return g; };
     this.master=bus(SET.volSfx); this.amb=bus(SET.volAmb); this.voice=bus(SET.volVoice); this.music=bus(SET.volMusic);
+    for(const key of ["dialogue","narration"]){
+      const channel=this[key]=this.ctx.createGain();
+      channel.gain.value=Number(SET[key]); channel.connect(this.voice);
+    }
     this.musicStart&&this.musicStart(); },
   noiseBuf(sec=2){ const b=this.ctx.createBuffer(1,this.ctx.sampleRate*sec,this.ctx.sampleRate); const d=b.getChannelData(0);
     for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1; return b; },
@@ -359,11 +368,14 @@ const postMat=new THREE.ShaderMaterial({
     }`});
 postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),postMat));
 function onResize(){
-  const aspect=innerWidth/Math.max(1,innerHeight);
+  const width=root.clientWidth||innerWidth, height=root.clientHeight||innerHeight;
+  const aspect=width/Math.max(1,height);
+  camera.fov=aspect<1?88:72;
   camera.aspect=aspect; camera.updateProjectionMatrix();
-  CFG.RW=Math.round(CFG.RH*aspect); rt.setSize(CFG.RW,CFG.RH);
+  const scale=touchDevice.matches?Math.min(1,800/Math.max(width,height)):1;
+  CFG.RW=Math.max(1,Math.round(CFG.RH*aspect)); rt.setSize(CFG.RW,CFG.RH);
   postMat.uniforms.res.value.set(CFG.RW,CFG.RH);
-  renderer.setSize(innerWidth,innerHeight);
+  renderer.setSize(Math.max(1,Math.round(width*scale)),Math.max(1,Math.round(height*scale)),false);
 }
 addEventListener("resize",onResize); onResize();
 
@@ -1333,41 +1345,18 @@ function renderInv(){ const el=$("inv"); el.innerHTML="";
     if(ids[i]){ s.innerHTML=`<div class="ic">${itemIcon(ids[i])}</div>${invMeta[ids[i]].lbl}`; } el.appendChild(s);} }
 renderInv();
 
-/* ---------------- UI: subtitles / objective / toast / overlays ---------------- */
-let subTimer=null, speech=null, subSeq=0, pageTimer=null;
-/* Long lines are shown a sentence or two at a time so a subtitle never runs past two lines. */
-function subChunks(text){ if(text.includes("<")||text.length<=110)return [text];
-  const parts=text.match(/[^.!?…]+[.!?…]+["”’']?\s*|[^.!?…]+$/g)||[text]; const out=[]; let cur="";
-  for(const p of parts){ if(cur&&(cur+p).length>110){ out.push(cur.trim()); cur=p; } else cur+=p; }
-  if(cur.trim())out.push(cur.trim()); return out; }
+/* ---------------- Speech, objectives and overlays ---------------- */
+let hintTimer=null, speech=null;
 function say(who,text,dur,after){
   if(phoneTalking&&!after)return;
-  const el=$("subtitle"); const seq=++subSeq;
-  const readingTime=dur||Math.max(2600,text.length*55);
-  const shownAt=performance.now();
-  const head=who?`<span class="who">${who}</span>`:"", chunks=subChunks(text), len=chunks.reduce((a,c)=>a+c.length,0)||1;
-  function hideAfter(ms){
-    clearTimeout(subTimer);
-    subTimer=later(()=>{ if(seq===subSeq)el.innerHTML=""; },ms);
-  }
-  // pages the line across `span` ms, each page for its share of the time; the last page stays until hideAfter clears it
-  function page(span){ clearTimeout(pageTimer); let i=0;
-    const step=()=>{ if(seq!==subSeq)return; el.innerHTML=head+chunks[i]; const d=span*chunks[i].length/len; i++; if(i<chunks.length)pageTimer=later(step,d); };
-    step(); }
+  const speaker=speakerKey(who);
   function fallback(){
-    AU.burst(.05,who?900:520,.035,1.5);
-    if(after)later(after,readingTime);
+    if(after)later(after,dur||Math.max(2600,text.length*55));
   }
   speech?.stop(.025);
-  page(readingTime);
-  hideAfter(readingTime);
   speech=recordings.play("/audio/voice/"+lineId(who,text)+".mp3",{
-    volume:.8,phone:speakerKey(who)==="EILEEN",
-    onStart:secs=>{ clearTimeout(subTimer); if(chunks.length>1&&secs>0)page(secs*1000); },   // the clip sets the pace of the pages
-    onEnd:()=>{
-      hideAfter(Math.max(350,readingTime-(performance.now()-shownAt)));
-      if(after)later(after,250);
-    },
+    volume:.8,phone:speaker==="EILEEN",voice:speaker==="NARRATOR"?"narration":"dialogue",
+    onEnd:after?()=>later(after,250):undefined,
     onError:fallback,
   });
   if(!speech)fallback();
@@ -1507,11 +1496,12 @@ function showHint(){
   const list=h?h[1]:["Read the objective at the top of the screen, and open the journal for what Thomas has found so far."];
   if(hintKey!==curObjective){ hintKey=curObjective; hintLevel=0; }
   const txt=list[Math.min(hintLevel,list.length-1)]; hintLevel++;
-  const el=$("subtitle"); subSeq++; clearTimeout(subTimer); clearTimeout(pageTimer); speech?.stop(.025);
-  el.innerHTML='<span class="who">HINT</span>'+txt; subTimer=later(()=>el.innerHTML="",Math.max(4000,txt.length*60));
+  const el=$("hintText"); clearTimeout(hintTimer);
+  el.textContent=txt; hintTimer=later(()=>el.textContent="",Math.max(4000,txt.length*60));
   return txt;
 }
 const padPrev={}, padMove=[0,0], touchMove=[0,0]; let padRun=false;
+let touchRun=false, touchReset=()=>{};
 function padAct(a){
   if(a==="use"){ if(uiOpen==="note")closeNote(); else { keys.KeyE=true; later(()=>keys.KeyE=false,140); } }
   else if(a==="torch"){ if(!uiOpen&&!player.seated)toggleTorch(); }
@@ -1522,7 +1512,7 @@ function padAct(a){
 }
 /* Standard-mapping gamepad: left stick moves, right stick looks, A interact, X torch, Y journal, B back, Start pause, Select hint, trigger or stick-click runs. */
 function pollPad(dt){
-  padMove[0]=touchMove[0]; padMove[1]=touchMove[1]; padRun=false;
+  padMove[0]=touchMove[0]; padMove[1]=touchMove[1]; padRun=touchRun;
   const nav=win.navigator; if(!nav||!nav.getGamepads)return;
   let p=null; try{ for(const g of nav.getGamepads())if(g&&g.connected){ p=g; break; } }catch{ return; }
   if(!p)return;
@@ -1531,19 +1521,34 @@ function pollPad(dt){
   if(running&&!uiOpen){ player.yaw-=dz(p.axes[2])*dt*2.6; player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch-dz(p.axes[3])*dt*1.9)); }
   const btn=(i,a)=>{ const d=!!(p.buttons[i]&&p.buttons[i].pressed); if(d&&!padPrev[i])padAct(a); padPrev[i]=d; };
   btn(0,"use"); btn(1,"back"); btn(2,"torch"); btn(3,"journal"); btn(8,"hint"); btn(9,"pause");
-  padRun=!!((p.buttons[10]&&p.buttons[10].pressed)||(p.buttons[7]&&p.buttons[7].value>.4));
+  padRun||=!!((p.buttons[10]&&p.buttons[10].pressed)||(p.buttons[7]&&p.buttons[7].value>.4));
 }
 /* Touch: drag on the left half to walk, on the right half to look; the buttons do the rest. */
-{ let tMove=null, tLook=null; const cv=$("c");
+{ let tMove=null, tLook=null; const cv=$("c"), runButton=$("touchRun");
+  const setTouchRun=on=>{touchRun=on; runButton.setAttribute?.("aria-pressed",String(on));};
+  touchReset=()=>{tMove=tLook=null; touchMove[0]=touchMove[1]=0; if(touchRun)setTouchRun(false);};
+  addEventListener("blur",touchReset);
   const each=(e,fn)=>{ for(let i=0;i<e.changedTouches.length;i++)fn(e.changedTouches[i]); };
-  listen(cv,"touchstart",e=>{ if(!running)return; e.preventDefault(); const ui=$("touchUI"); if(ui)ui.style.display="flex";
-    each(e,t=>{ if(t.clientX<win.innerWidth/2&&!tMove)tMove={id:t.identifier,x:t.clientX,y:t.clientY}; else if(!tLook)tLook={id:t.identifier,x:t.clientX,y:t.clientY}; }); },{passive:false});
+  listen(cv,"touchstart",e=>{
+    if(!running||uiOpen||travelLock||ride.active||player.seated)return;
+    e.preventDefault(); root.classList?.add("touch-input");
+    each(e,t=>{
+      if(t.clientX<win.innerWidth/2){if(!tMove)tMove={id:t.identifier,x:t.clientX,y:t.clientY};}
+      else if(!tLook)tLook={id:t.identifier,x:t.clientX,y:t.clientY};
+    });
+  },{passive:false});
   listen(cv,"touchmove",e=>{ e.preventDefault(); each(e,t=>{
-    if(tMove&&t.identifier===tMove.id){ const c=v=>Math.max(-1,Math.min(1,v/55)); touchMove[0]=c(t.clientX-tMove.x); touchMove[1]=c(t.clientY-tMove.y); }
+    if(tMove&&t.identifier===tMove.id){
+      const dx=t.clientX-tMove.x, dy=t.clientY-tMove.y, distance=Math.hypot(dx,dy);
+      const strength=THREE.MathUtils.smoothstep(distance,6,48);
+      touchMove[0]=distance?dx*strength/distance:0; touchMove[1]=distance?dy*strength/distance:0;
+    }
     else if(tLook&&t.identifier===tLook.id){ if(!uiOpen){ player.yaw-=(t.clientX-tLook.x)*.005; player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch-(t.clientY-tLook.y)*.005)); } tLook.x=t.clientX; tLook.y=t.clientY; } }); },{passive:false});
   const end=e=>each(e,t=>{ if(tMove&&t.identifier===tMove.id){ tMove=null; touchMove[0]=touchMove[1]=0; } if(tLook&&t.identifier===tLook.id)tLook=null; });
   listen(cv,"touchend",end); listen(cv,"touchcancel",end);
-  root.querySelectorAll("#touchUI [data-touch]").forEach(b=>listen(b,"click",()=>padAct(b.dataset.touch)));
+  root.querySelectorAll("#touchUI [data-touch]").forEach(b=>listen(b,"click",()=>{
+    if(b===runButton)setTouchRun(!touchRun); else padAct(b.dataset.touch);
+  }));
 }
 function collide(nx,nz){ const r=CFG.radius;
   for(const c of colliders){ if(!c.on||c.zone!==curZone)continue;
@@ -1574,7 +1579,7 @@ const RIDE_KEYS=[[0,0,0],[4,.15,-.02],[7.5,1.15,-.05],[11,1.25,.02],[14.5,-1.1,-
 const RIDE_BRAKE=44, RIDE_DIST=55, RIDE_SPEED=14, RIDE_T=2*RIDE_DIST/RIDE_SPEED;   // constant-deceleration stop
 function buildRideFx(){ if(ride.fx)return; const g=ride.fx=new THREE.Group();
   const skip=document.createElement("button"); skip.id="cineSkip";
-  skip.textContent=win.matchMedia?.("(hover: none) and (pointer: coarse)").matches?"SKIP":"E · SKIP";
+  skip.textContent=touchDevice.matches?"SKIP":"E · SKIP";
   skip.onclick=()=>finishRide(); root.appendChild(skip);
   // what he sees when he looks down: his coat, his hands' worth of paper bag
   { const lap=ride.lap=new THREE.Group(), coat=lam(0x23262a);
@@ -1632,7 +1637,7 @@ function finishRide(){
   ride.active=false; ride.done=true; clearTimeline(); speech?.stop(.1);
   ride.fx.visible=false; ride.lap.visible=false;
   root.classList.remove("cine"); $("cineSkip").classList.remove("on");
-  arrTrain.position.x=911; $("subtitle").innerHTML=""; $("fader").style.opacity=0;
+  arrTrain.position.x=911; $("hintText").textContent=""; $("fader").style.opacity=0;
   startArrival();
 }
 
@@ -3264,7 +3269,7 @@ function tickLedgeCamera(dt){
 }
 function ledgeChoice(){
   uiOpen="choice"; document.exitPointerLock?.();
-  $("choiceText").innerHTML="This is where they sat. Counting strange cars. Naming clouds. Her shoulder against his, the city politely far away.<br><br>The ledge is wet and patient. The phone-voice has gone quiet for the first time all night.";
+  $("choiceText").textContent="Choose what to do at the ledge.";
   $("choiceA").textContent="SIT ON THE LEDGE";
   $("choiceB").textContent="STEP BACK — THERE IS ONE THING LEFT UNDONE";
   $("choiceOverlay").classList.add("show");
@@ -3277,7 +3282,7 @@ function ledgeSecond(){
 }
 function showSeatedChoice(){
   uiOpen="choice";
-  $("choiceText").innerHTML="He sits. The stone is cold through his coat. Below, the street breathes light through the rain.<br><br>The next choice ends his life and this playthrough. He can still step back and return to the apartment.";
+  $("choiceText").textContent="Ending A ends Thomas’s life and this playthrough. You can still return to the apartment.";
   $("choiceA").textContent="END HIS LIFE — ENDING A";
   $("choiceB").textContent="STAND UP · GO BACK DOWN";
   $("choiceOverlay").classList.add("show");
@@ -3290,20 +3295,18 @@ function showSeatedChoice(){
   };
 }
 function endingA(){
+  root.classList?.remove("playing");
   GS.ending="A"; running=false; document.exitPointerLock?.();
   speech?.stop(.12);
-  clearTimeout(subTimer); clearTimeout(pageTimer); subSeq++;
-  $("subtitle").innerHTML="";
+  clearTimeout(hintTimer);
+  $("hintText").textContent="";
   setLoop("wind",false);
   const f=$("fader"); f.style.transition="opacity 4000ms"; f.style.opacity=1;
   setLoop("siren",true);
   later(()=>{
     ledgeView.pose=null;
     finishGame("THE DROP",
-      `Rain on the street. Lights that turn, and turn, and say nothing.<br>
-      The ledge is empty now. The search is over because the searcher stopped.<br><br>
-      <em style="color:#a89a7c">Somewhere above, a phone rings in an empty flat, and rings, and rings.</em><br><br>
-      <span style="color:#54606c">ENDING A of 2 — there was another way down.</span><br><br>
+      `<span style="color:#a89a7c">ENDING A of 2</span><br><br>
       <span style="color:#8a9098;font-size:.85em">If tonight is heavy for you too: talk to someone you trust, or call a local crisis line. You don't have to carry it alone.</span>`);
   },5200);
 }
@@ -3515,6 +3518,7 @@ function buildEndingCar(){
   });
 }
 function endingB(){
+  root.classList?.remove("playing");
   running=false; uiOpen=null; GS.ending="B"; document.exitPointerLock?.(); $("menuToggle").style.display="none";
   const f=$("fader"); f.style.transition="opacity 700ms"; f.style.opacity=1;
   AU.trainDepart(); dread=1;
@@ -3536,9 +3540,7 @@ function endingB(){
   }
   function endRide(){
     endingFilm=false; endingCar.visible=false; dread=0;
-    finishGame("TRANSIT",`A window full of morning. Thomas is on his way to Eileen’s hometown.<br><br>
-      <em style="color:#a89a7c">Not to save her. Just to sit. Like the roof.</em><br><br>
-      <span style="color:#54606c">ENDING B of 2 — every minute was chosen.</span>`);
+    finishGame("TRANSIT",'<span style="color:#a89a7c">ENDING B of 2</span>');
   }
 }
 /* ════════ ELEVATOR SYSTEM ════════ */
@@ -3625,6 +3627,7 @@ function updateClueLighting(dt){
 }
 /* ════════ credits ════════ */
 function finishGame(title,body){
+  root.classList?.remove("playing");
   AU.cityStop();
   for(const name of loops.keys())if(name!=="rain")setLoop(name,false);
   $("endTitle").textContent=title;
@@ -4110,6 +4113,7 @@ function tick(){
   requestAnimationFrame(tick);
   const dt=Math.min(.05,clock.getDelta()); const t=clock.elapsedTime;
 
+  if(uiOpen||travelLock||!running)touchReset();
   pollPad(dt);
   /* door open animation */
   if(door8001Open&&d8001.rotation.y> -1.9)d8001.rotation.y-=dt*2.2;
@@ -4132,7 +4136,7 @@ function tick(){
     if(padMove[1]){mx+=Math.sin(player.yaw)*padMove[1];mz+=Math.cos(player.yaw)*padMove[1];}   // stick or touch: forward is negative Y
     if(padMove[0]){mx+=Math.cos(player.yaw)*padMove[0];mz-=Math.sin(player.yaw)*padMove[0];}
     const len=Math.hypot(mx,mz);
-    if(len>0){ mx/=len;mz/=len;
+    if(len>0){ if(len>1){ mx/=len; mz/=len; }
       let nx=player.x+mx*sp, nz=player.z+mz*sp;
       const doorway=curZone==="arrival"?[911,6,7.5]:curZone==="metro"&&figureBoarded?[814,6.8,7.95]:null;
       if(doorway&&nz>doorway[1]&&nz<doorway[2]&&Math.abs(nx-doorway[0])<.85)
@@ -4278,9 +4282,9 @@ function applyState(s){
     root.classList.remove("cine"); $("cineSkip").classList.remove("on");
   }
   clearTimeline(); travelLock=false; uiOpen=null; endingFilm=false; if(endingCar)endingCar.visible=false;
-  recordings.stopAll(); loops.clear(); speech=null; subTimer=null;
+  recordings.stopAll(); loops.clear(); speech=null; hintTimer=null;
   phoneTalking=false; dreamSteps=null; dreamTimer=null;
-  $("subtitle").innerHTML="";
+  $("hintText").textContent="";
   for(const id of ["noteOverlay","dialOverlay","journalOverlay","elevOverlay","choiceOverlay","pauseOverlay"])$(id).classList.remove("show");
   $("title").style.display="none"; $("fader").style.opacity=0; $("endScreen").style.display="none"; $("endScreen").style.background="";
   for(const k in keys)keys[k]=false;
@@ -4347,6 +4351,7 @@ function syncPropsToState(){
 
 /* shared bring-up: fade the title out, unlock the fader, start the clock, lock the pointer */
 function enterPlayMode(){
+  root.classList?.add("playing");
   AU.init(); if(AU.ctx&&AU.ctx.resume)AU.ctx.resume(); $("title").style.opacity=0; later(()=>$("title").style.display="none",1400);
   running=true; startTime=performance.now();
   later(()=>{ $("fader").style.opacity=0; },300);
@@ -4424,10 +4429,11 @@ function applySettings(){
   postMat.uniforms.brightness.value=SET.brightness; postMat.uniforms.grain.value=SET.grain?1:0;
   if(CFG.RH!==SET.detail){ CFG.RH=SET.detail; onResize(); }
   if(AU.out){ AU.out.gain.value=SET.vol; AU.master.gain.value=SET.volSfx; AU.amb.gain.value=SET.volAmb; AU.voice.gain.value=SET.volVoice; AU.music.gain.value=SET.volMusic; }
-  const sub=$("subtitle"); if(sub&&sub.style){ sub.style.fontSize={s:"14px",l:"22px"}[SET.subSize]||""; sub.style.background=SET.subBack?"rgba(0,0,0,.8)":""; sub.style.padding=SET.subBack?"6px 14px":""; }
+  if(AU.dialogue)AU.dialogue.gain.value=Number(SET.dialogue);
+  if(AU.narration)AU.narration.gain.value=Number(SET.narration);
   for(const [id,key] of SETTING_INPUTS){ const el=$(id); if(!el)continue; if(typeof SET[key]==="boolean")el.checked=SET[key]; else el.value=SET[key]; }
 }
-const SETTING_INPUTS=[["brightnessSetting","brightness"],["grainSetting","grain"],["detailSetting","detail"],["volumeSetting","vol"],["voiceVolSetting","volVoice"],["sfxVolSetting","volSfx"],["ambVolSetting","volAmb"],["musicVolSetting","volMusic"],["subSizeSetting","subSize"],["subBackSetting","subBack"]];
+const SETTING_INPUTS=[["brightnessSetting","brightness"],["grainSetting","grain"],["detailSetting","detail"],["volumeSetting","vol"],["voiceVolSetting","volVoice"],["sfxVolSetting","volSfx"],["ambVolSetting","volAmb"],["musicVolSetting","volMusic"],["dialogueSetting","dialogue"],["narrationSetting","narration"]];
 for(const [id,key] of SETTING_INPUTS){ const el=$(id); if(!el)continue;
   const read=e=>{ const t=e.target; SET[key]=typeof SET[key]==="boolean"?!!t.checked:typeof SET[key]==="number"?Number(t.value):t.value; applySettings(); saveSettings(); };
   el.oninput=read; el.onchange=read; }

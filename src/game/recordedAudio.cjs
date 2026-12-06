@@ -36,7 +36,7 @@ function createRecordedAudio(base, win, getContext, getOutput) {
     return buffers.get(path);
   }
 
-  function play(path, { volume = 1, loop = false, phone = false, onStart, onEnd, onError } = {}) {
+  function play(path, { volume = 1, loop = false, phone = false, voice, onStart, onEnd, onError } = {}) {
     const ctx = getContext();
     if (!ctx || downloads.signal.aborted) return null;
     const nodes = [];
@@ -76,7 +76,7 @@ function createRecordedAudio(base, win, getContext, getOutput) {
         nodes.push(highpass, lowpass);
         source.connect(highpass).connect(lowpass).connect(gain);
       } else source.connect(gain);
-      gain.connect(getOutput(path));
+      gain.connect(getOutput(path, voice));
       gain.gain.value = loop ? 0 : volume;
       if (loop) gain.gain.setTargetAtTime(volume, ctx.currentTime, .18);
       source.onended = () => {
