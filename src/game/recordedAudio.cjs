@@ -16,14 +16,15 @@ function lineId(who, text) {
   return (hash >>> 0).toString(16).padStart(8, "0");
 }
 
-function createRecordedAudio(win, getContext, getOutput) {
+// `base` prefixes every request (the site's base path); `path` stays the logical /audio/... name used for routing and caching.
+function createRecordedAudio(base, win, getContext, getOutput) {
   const downloads = new AbortController();
   const buffers = new Map();
   const active = new Set();
 
   function load(path) {
     if (!buffers.has(path)) {
-      const buffer = win.fetch(path, { signal: downloads.signal }).then(response => {
+      const buffer = win.fetch(base + path, { signal: downloads.signal }).then(response => {
         if (!response.ok) throw new Error("Audio unavailable: " + path);
         return response.arrayBuffer();
       }).then(data => getContext().decodeAudioData(data));

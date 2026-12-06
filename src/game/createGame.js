@@ -1,11 +1,13 @@
 import { createRecordedAudio, lineId, speakerKey } from "./recordedAudio.cjs";
 
 /** Imperative Three.js scene mounted by React. Each mount owns all resources. */
-export function createGame(root, THREE) {
+/** opts.base: the site's base path ("" at a domain root, "/Noir-Transit" on a GitHub Pages project site); every file URL is prefixed with it. */
+export function createGame(root, THREE, opts={}) {
+  const BASE=opts.base||"";
   const document=root.ownerDocument;
   const win=document.defaultView;
   let disposed=false, rendererResource=null, targetResource=null, audioResource=null;
-  const recordings=createRecordedAudio(win,()=>audioResource?.ctx,p=>{ const a=audioResource; if(!a)return null; return p.startsWith("/audio/voice/")?a.voice:/\/(rain|wind|station|train|tenants|genHum|siren)\.mp3$/.test(p)?a.amb:a.master; });
+  const recordings=createRecordedAudio(BASE,win,()=>audioResource?.ctx,p=>{ const a=audioResource; if(!a)return null; return p.startsWith("/audio/voice/")?a.voice:/\/(rain|wind|station|train|tenants|genHum|siren)\.mp3$/.test(p)?a.amb:a.master; });
   const renderScenes=[], timeouts=new Set(), intervals=new Set(), frames=new Set(), databases=new Set(), listeners=[];
   function listen(target,type,handler,options){ target.addEventListener(type,handler,options); listeners.push(()=>target.removeEventListener(type,handler,options)); }
   const addEventListener=(type,handler,options)=>listen(win,type,handler,options);
@@ -213,7 +215,7 @@ function plateTex(num){ return tex((g,s)=>{ g.fillStyle="#8a8064"; g.fillRect(0,
   // shrink the lettering until the whole label fits inside the border (four characters at 92px ran off both edges)
   let fs=92; g.font="bold "+fs+"px 'Courier New'"; while(fs>24&&g.measureText(num).width>s-26){ fs-=4; g.font="bold "+fs+"px 'Courier New'"; }
   g.fillStyle="#241e10"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(num,s/2,s/2+4); grime(g,s,8,.2); },128); }
-TEX.photo=new THREE.TextureLoader().load("/assets/thomas-eileen.png");
+TEX.photo=new THREE.TextureLoader().load(BASE+"/assets/thomas-eileen.png");
 TEX.photo.minFilter=THREE.LinearFilter; TEX.photo.magFilter=THREE.LinearFilter;
 TEX.noteSmall=tex((g,s)=>{ g.fillStyle="#cfc6ac"; g.fillRect(0,0,s,s); grime(g,s,8,.15,"120,100,60");
   g.strokeStyle="#6a5a3a"; for(let y=40;y<s;y+=28){g.beginPath();g.moveTo(24,y);g.lineTo(s-24,y+2);g.stroke();} },128);

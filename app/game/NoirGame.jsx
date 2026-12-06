@@ -14,7 +14,7 @@ export default function NoirGame() {
     root.innerHTML=GAME_MARKUP;
     Promise.all([import("three"),import("../../src/game/createGame")]).then(([THREE,{createGame}])=>{
       if(cancelled)return;
-      cleanup=createGame(root,THREE);
+      cleanup=createGame(root,THREE,{base:process.env.NEXT_PUBLIC_BASE_PATH||""});
       setStatus("ready");
     }).catch(err=>{
       if(cancelled)return;
