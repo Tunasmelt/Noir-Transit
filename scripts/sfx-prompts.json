@@ -1,0 +1,50 @@
+{
+  "note": "Sound effects to generate on ElevenLabs (Sound Effects). `name` is the engine's own AU.<name>; save each as public/audio/sfx/<name>.mp3. seconds is the duration to request; loop=true means switch Loop on so it repeats seamlessly.",
+  "oneShots": [
+    { "name": "rattle", "seconds": 1, "where": "locked doors, dead buttons (most used sound in the game)", "prompt": "A locked old apartment door handle rattled twice, brass knob and loose latch, dry interior hallway, close mic, no voices" },
+    { "name": "knock", "seconds": 1.5, "where": "knocking on flat doors", "prompt": "Three slow knuckle knocks on a heavy wooden apartment door, empty corridor, slight room echo" },
+    { "name": "creak", "seconds": 2, "where": "doors and crate lids opening", "prompt": "An old wooden door creaking open slowly on dry hinges, quiet apartment, low and drawn out" },
+    { "name": "doorHeavy", "seconds": 2, "where": "restock door, stair-shed door", "prompt": "A heavy steel service door pushed open and thudding against its stop, deep metallic groan, concrete room reverb" },
+    { "name": "key", "seconds": 1, "where": "picking up keys, unlocking", "prompt": "A small brass key sliding into an old lock and turning with a soft click, close mic, quiet room" },
+    { "name": "paper", "seconds": 1, "where": "picking up notes and journal pages", "prompt": "A single sheet of old paper picked up and unfolded, soft dry rustle, close mic" },
+    { "name": "thud", "seconds": 1, "where": "objects dropping, Thomas collapsing", "prompt": "A dull heavy thud of something dropping onto a carpeted wooden floor, low and muffled, no reverb tail" },
+    { "name": "clank", "seconds": 1, "where": "pipes and metal settling in the building", "prompt": "A distant metallic clank from old water pipes inside a wall, single hit with a short ring, muffled" },
+    { "name": "pipeKnock", "seconds": 1.5, "where": "roof pipe puzzle", "prompt": "Three quick hollow knocks travelling along an old iron water pipe, water hammer, muffled inside a wall" },
+    { "name": "valve", "seconds": 1.5, "where": "turning roof valves", "prompt": "A rusty iron valve wheel turned a quarter turn, gritty squeak then a low groan of pressure, outdoors in light rain" },
+    { "name": "splash", "seconds": 2, "where": "roof tank filling", "prompt": "Water rushing into a large metal rooftop tank and slapping the sides, hollow resonant splash" },
+    { "name": "drip", "seconds": 1, "where": "leaks in corridors and the bucket", "prompt": "A single water drip landing in a half-full metal bucket, clear plink, quiet hallway" },
+    { "name": "thunder", "seconds": 6, "where": "street and roof", "prompt": "Distant rolling thunder over a city at night, low rumble, no sharp crack, long fading tail" },
+    { "name": "gust", "seconds": 3, "where": "roof and alley", "prompt": "A single cold gust of wind passing between buildings, rising then dying away, light rain carried in it" },
+    { "name": "ding", "seconds": 1.5, "where": "lift arriving", "prompt": "An old elevator arrival bell, single soft mechanical ding, 1970s apartment building lobby" },
+    { "name": "doorChime", "seconds": 1.5, "where": "metro train doors", "prompt": "A two-tone subway train door chime, rising pair of electronic tones, empty carriage" },
+    { "name": "doorHiss", "seconds": 1.5, "where": "metro train doors", "prompt": "Pneumatic subway train doors sliding open with a hiss of air, empty platform" },
+    { "name": "trainArrive", "seconds": 10, "where": "metro ending", "prompt": "A subway train approaching through a tunnel into an empty station: wind first, rising rumble, brake squeal, coming to a stop" },
+    { "name": "trainDepart", "seconds": 9, "where": "metro ending and arrival scene", "prompt": "A subway train leaving a station: doors thump shut, electric motor whine climbing, rumble receding into the tunnel" },
+    { "name": "elevRide", "seconds": 5, "where": "riding the lift", "prompt": "An old apartment building elevator travelling between floors, electric motor hum, cable rattle, slight shudder at the stop" },
+    { "name": "paGarble", "seconds": 4, "where": "station announcements", "prompt": "A distorted subway station PA announcement, completely unintelligible muffled voice through a blown speaker, echoing in an empty tiled station" },
+    { "name": "citySiren", "seconds": 7, "where": "alley and roof, far off", "prompt": "A single police siren far away across a city at night, passing and fading, heard from a rooftop in rain" },
+    { "name": "dead", "seconds": 2, "where": "wrong number on the phone", "prompt": "A flat disconnected telephone line tone through an old landline handset, steady and lifeless" },
+    { "name": "sting", "seconds": 3, "where": "scares and reveals", "prompt": "A horror stinger: sharp high metallic scrape over a deep sub-bass hit, quick decay, no melody" },
+    { "name": "drone", "seconds": 6, "where": "dread swells", "prompt": "A low ominous drone swelling in and fading out, dark detuned bass, slow beating, no melody, psychological horror" },
+    { "name": "heartbeat", "seconds": 1.5, "where": "high dread", "prompt": "A single slow human heartbeat, two muffled thumps, heard from inside the body, deep and close" },
+    { "name": "discord", "seconds": 2, "where": "wrong chime in the music-box puzzle", "prompt": "Two sour clashing notes on a small music box, dissonant, a mechanism slipping" },
+    { "name": "tvMurmur", "seconds": 8, "where": "behind door 8002", "prompt": "A television heard through a closed apartment door, muffled sitcom dialogue and a laugh track, no clear words" },
+    { "name": "pianoFar", "seconds": 10, "where": "floor 21, flat 2104", "prompt": "Someone practising slow hesitant piano scales in a distant apartment, heard through walls at midnight, muffled, a wrong note" },
+    { "name": "flies", "seconds": 4, "where": "garbage in the alley", "prompt": "A few flies buzzing around garbage bags, close and irregular, quiet alley" }
+  ],
+  "loops": [
+    { "name": "rain", "seconds": 20, "where": "always on, the game's bed", "prompt": "Steady night rain heard from inside an old apartment building, soft patter on windows, low building hum, no thunder, no voices" },
+    { "name": "wind", "seconds": 20, "where": "street approach and roof", "prompt": "Wet night wind on an empty city street, steady low moan with rain, no traffic, no voices" },
+    { "name": "station", "seconds": 20, "where": "metro platform", "prompt": "An empty underground subway station at night, low electrical hum, faint fluorescent light buzz, distant drip, no people" },
+    { "name": "train", "seconds": 15, "where": "inside the moving train car", "prompt": "Interior of a moving subway car at night, steady wheel rumble and rhythmic rail clatter, empty carriage, no voices" },
+    { "name": "tenants", "seconds": 20, "where": "floor 21 corridor", "prompt": "Apartment corridor at night with neighbours heard through walls: a muffled couple arguing, a baby crying far off, a television, no clear words" },
+    { "name": "genHum", "seconds": 10, "where": "restock room generator running", "prompt": "A small old petrol generator running steadily in a brick basement room, low rattling hum" },
+    { "name": "siren", "seconds": 15, "where": "alley after the chase", "prompt": "Several emergency sirens far away on a main road at night, overlapping and steady, heard from a back alley in light rain" }
+  ],
+  "keepProcedural": [
+    { "name": "chaseStart / chaseSet / chaseStop", "why": "the growl's pitch and loudness follow how close the dark is, which a fixed recording cannot do" },
+    { "name": "mnote / melody", "why": "the music-box puzzle depends on exact pitches and on the rising final tone" },
+    { "name": "ringStart / ringStop", "why": "the phone ring is timed by the engine; optional swap for a recorded two-second bell ring" },
+    { "name": "dial / tick / step / stepStair", "why": "tiny clicks and footsteps that fire many times a second; recordings add little and need several variations" }
+  ]
+}
