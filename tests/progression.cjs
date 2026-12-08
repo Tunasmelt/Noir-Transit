@@ -215,6 +215,50 @@ test('muting dialogue or narration leaves the other speech channel enabled',()=>
   }
  })()`),'0,1,1,0');
 });
+test('subtitles follow playback, channel settings and interrupted lines',()=>{
+ const result=run(`(()=>{
+   const original=recordings.play, clips=[];
+   recordings.play=(path,options)=>{clips.push(options);return {stop(){}};};
+   try {
+     say(null,"Caption one."); clips[0].onStart();
+     say(null,"Caption one.");
+     const first=clips.length===1&&$("speechCaption").textContent==="Caption one.";
+     SET.narration=false; applySettings();
+     const muted=$("speechCaption").textContent==="";
+     say("EILEEN","Caption two."); clips[1].onStart(); clips[0].onEnd();
+     const next=$("speechCaption").textContent==="EILEEN — Caption two.";
+     clips[1].onEnd(); return first&&muted&&next&&$("speechCaption").textContent==="";
+   } finally { recordings.play=original; SET.narration=true; clearCaption(); speech=null; lastLine=""; }
+ })()`);
+ assert.equal(result,true);
+});
+test('old bedroom saves resume inside the enlarged room without moving a seated player',()=>{
+ const result=run(`(()=>{
+   const orig=captureState(), old={...orig,curZone:"floor8",player:{...orig.player,x:2.9,z:8.1,seated:false}};
+   delete old.apartmentLayout; applyState(old); const z=player.z;
+   const spot=collide(player.x,z);
+   old.player.seated=true; old.player.z=5.55; applyState(old);
+   const ok=z>THOMAS_DIVIDER&&z<THOMAS_REAR&&spot[0]===2.9&&spot[1]===z&&player.z===5.55;
+   applyState(orig);return ok;
+ })()`);
+ assert.equal(result,true);
+});
+test('open train doorways are clear at knee height and the last train closes for an earlier save',()=>{
+ const values=run(`(()=>{
+   function crossesPanel(train,z){
+     train.updateMatrixWorld(true);
+     const origin=train.localToWorld(new THREE.Vector3(0,.99,z-.2));
+     const r=new THREE.Raycaster(origin,new THREE.Vector3(0,0,1),0,.4*train.scale.z);
+     return r.intersectObject(train,true).length>0;
+   }
+   const old=metroDoorSlide;
+   setArrDoor(1);setMetroDoors(1);
+   const clear=!crossesPanel(arrTrain,-.86)&&!crossesPanel(trainGrp,-1.1);
+   setMetroDoors(0); const shut=crossesPanel(trainGrp,-1.1); setMetroDoors(old);
+   return clear&&shut;
+ })()`);
+ assert.equal(values,true);
+});
 test('rebound keys map to their action and free the old key',()=>{
  assert.equal(run('SET.binds.use="KeyQ"; canonKey("KeyQ")+"|"+canonKey("KeyE")+"|"+canonKey("KeyX")'),'KeyE|null|KeyX');
  run('SET.binds.use="KeyE"');
