@@ -41,6 +41,12 @@ test('runtime audio cues match the recorded asset lists',()=>{
 });
 test('engine builds all 11 zones and 24 crates',()=>assert.equal(run('Object.keys(zoneGroups).length===11&&crates.length===24'),true));
 test('widescreen projection retains aspect',()=>assert.equal(run('camera.aspect===1280/720&&CFG.RW===427'),true));
+test('portrait keeps short-axis detail and restores landscape resolution on rotation',()=>{
+ run('root.clientWidth=390; root.clientHeight=844; onResize()');
+ assert.equal(run('rt.width===240&&rt.height===519&&postMat.uniforms.res.value.y===519'),true);
+ run('delete root.clientWidth; delete root.clientHeight; onResize()');
+ assert.equal(run('rt.width===427&&rt.height===240'),true);
+});
 test('arrival uses the flat November doorway and the street uses an open sunken shaft',()=>{
  const state=run('({ground:ZONES.arrival.ground?.(921,3.4)||0,exit:interactables.find(e=>e.zone==="arrival"&&e.prompt==="Up to the street").mesh.position.y,rail:colliders.find(c=>c.zone==="street"&&c.tag==="metroRail").minX,cars:fxCars.length,walkers:fxWalkers.length})');
  assert.equal(state.ground,0);
@@ -57,6 +63,22 @@ test('November stoop treads meet the .44m door threshold',()=>{
 test('doors have a number plate on each face',()=>assert.equal(run('d8001.children.filter(c=>c.geometry?.type==="PlaneGeometry").length'),2));
 test('no invisible crate blockers before transformation',()=>assert.equal(run('crates.every(c=>!c.userData.collider.on)&&!isWorldVisible(crates[0])'),true));
 const initial=run('captureState()');
+test('corridor saves resume each door at the correct knock, including older saves',()=>{
+ run('knocked("8002"); knocked("8003"); knocked("8003"); globalThis.hallSave=captureState(); knocked("8002"); knocked("8005"); applyState(hallSave)');
+ assert.equal(run('knocked("8002")'),2);
+ assert.equal(run('knocked("8003")'),3);
+ assert.equal(run('knocked("8005")'),1);
+ run('delete hallSave.doorKnocks; applyState(hallSave)');
+ assert.equal(run('knocked("8003")'),1);
+});
+test('reloading a station save restores an exit that was already triggered',()=>{
+ run('setZone("arrival"); globalThis.stationSave=captureState(); arrivalExit.fn()');
+ assert.equal(run('arrivalExit.enabled'),false);
+ run('applyState(stationSave)');
+ assert.equal(run('curZone==="arrival"&&arrivalExit.enabled&&!travelLock'),true);
+ context.initialForExitTest=initial;
+ run('applyState(initialForExitTest)');
+});
 test('8004 can be read and remains zone owned',()=>{
  run(`interactables.find(e=>e.prompt==='Knock on 8004').fn(); interactables.find(e=>e.prompt==='Read the page on 8004').fn();`);
  assert.equal(run('collected.has("n_8004")&&note8004Mesh.parent===zoneGroups.floor8'),true);
@@ -102,6 +124,10 @@ test('safe letter opens metro and ending B completes',()=>{
 test('loading late save cannot resurrect consumed puzzle pieces',()=>{
  run('globalThis.late=captureState();applyState(late);');assert.equal(run('!piece1.visible&&!piece3Mesh.visible'),true);
 });
+test('loading during the safe narration points to the newly unlocked metro',()=>{
+ run('const s=captureState(); s.GS.metroOpen=false; s.objective="Open the safe"; applyState(s)');
+ assert.ok(run('GS.metroOpen && curObjective.includes("metro") && showHint().includes("Elevator")'));
+});
 test('loading early save reverses late-game props and cancels pending callbacks',()=>{
  context.early=initial;run('later(()=>{GS.metroOpen=true;},1000);applyState(early);');flush();
  assert.equal(run('!GS.metroOpen&&!mossSet.visible&&!piece3Mesh.visible&&!boardDoor.visible&&terrPhotoMesh.visible&&!GS.safeOpen'),true);
@@ -132,6 +158,14 @@ test('walls block the reticle; the restored frame and 8001 page sit proud of the
  assert.equal(run(`(()=>{const z=curZone;curZone='floor8';camera.position.set(1.5,1.6,4.2);camera.lookAt(1.5,1.1,2.2);camera.updateMatrixWorld(true);const h=pickInteract();curZone=z;return h&&h.prompt;})()`),null);
  assert.equal(run(`(()=>{hangFrame(true);const z=frameDown.position.z;hangFrame(!!GS.piece4);return z>3.87&&z<3.95&&!photoWall.visible===false;})()`),true);
  assert.equal(run(`(()=>{hangFrame(true);const hidden=!photoWall.visible&&!ixPhotoWall.enabled;hangFrame(!!GS.piece4);return hidden;})()`),true);
+});
+test('tank wall blocks the floating chime from below and the service deck exposes it',()=>{
+ const original=run('captureState()'); context.beforeTank=original;
+ run('const s=captureState(); s.curZone="terrace"; s.GS.tankFilled=true; applyState(s); scene.updateMatrixWorld(true)');
+ const aim=(x,z)=>run(`camera.position.set(${x},ZONES.terrace.ground(${x},${z})+CFG.eye,${z});camera.lookAt(nodes[2].position);camera.updateMatrixWorld(true);pickInteract()?.prompt`);
+ assert.notEqual(aim(719.6,4.5),'A chime, riding the water');
+ assert.equal(aim(718,2.6),'A chime, riding the water');
+ run('applyState(beforeTank)');
 });
 test('box search has decoy marks and walkable aisles',()=>{
  assert.equal(run(`interactables.filter(e=>/^Open box — /.test(e.prompt)).length`),8);
@@ -190,6 +224,16 @@ test('hints follow the objective and get plainer each time',()=>{
  const a=run('showHint()'),b=run('showHint()'),c=run('showHint()');
  assert.ok(a!==b&&b!==c&&/nine seven six/.test(c));
  run('setObjective("Somewhere with no hint written")'); assert.ok(/objective/.test(run('showHint()')));
+});
+test('hints follow the dropped roof piece and the return route from the safe',()=>{
+ for(const [objective,expected] of [
+   ['Something dropped from the music box. Take it.',/foot of the music box/],
+   ['The subway, at the end of the street. Go to her.',/^Follow the street/],
+   ['The front doors. The street. The subway.',/^Leave the lobby/],
+   ['She is waiting on the platform. Go to her.',/platform/]
+ ]){
+   run('setObjective('+JSON.stringify(objective)+')'); assert.match(run('showHint()'),expected);
+ }
 });
 test('box room: six wrong lids black the room out and put him back at the door',()=>{
  run('setZone("restock"); GS.boxPhase=true; GS.boxFound.key=false; GS.boxTries=6; player.z=2; battery=100; boxBlackout();');

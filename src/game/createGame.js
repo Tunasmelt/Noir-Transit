@@ -373,8 +373,10 @@ function onResize(){
   camera.fov=aspect<1?88:72;
   camera.aspect=aspect; camera.updateProjectionMatrix();
   const scale=touchDevice.matches?Math.min(1,800/Math.max(width,height)):1;
-  CFG.RW=Math.max(1,Math.round(CFG.RH*aspect)); rt.setSize(CFG.RW,CFG.RH);
-  postMat.uniforms.res.value.set(CFG.RW,CFG.RH);
+  // Keep the selected detail on the short axis when a phone rotates.
+  const renderHeight=aspect<1?Math.min(Math.round(height*scale),Math.round(CFG.RH/Math.max(aspect,.01))):CFG.RH;
+  CFG.RW=Math.max(1,Math.round(renderHeight*aspect)); rt.setSize(CFG.RW,renderHeight);
+  postMat.uniforms.res.value.set(CFG.RW,renderHeight);
   renderer.setSize(Math.max(1,Math.round(width*scale)),Math.max(1,Math.round(height*scale)),false);
 }
 addEventListener("resize",onResize); onResize();
@@ -955,7 +957,7 @@ const rad=mkRadiator(); rad.position.set(13.4,0,.15); scene.add(rad);
   const p=new THREE.Mesh(new THREE.PlaneGeometry(.55,.22),new THREE.MeshBasicMaterial({map:s})); p.position.set(17.9,2.35,1.1); p.rotation.y=-Math.PI/2; scene.add(p); }
 
 /* corridor fake doors 8002–8006 on the south wall */
-const doorKnocks={};
+let doorKnocks={};
 const knocked=num=>(doorKnocks[num]=(doorKnocks[num]||0)+1);
 let tvSlit=null;
 const doorBehav={
@@ -1480,12 +1482,14 @@ const HINTS=[
   [/Search the boxes|wall symbols/,["Three marks are scratched into the walls. They only show with the torch pointed at them.","Each mark matches a symbol on one box lid. Open only those three.","The marks are a crescent, a triangle and a spiral."]],
   [/21st floor|elevator to 21/,["Go back through the lobby and take the elevator to 21."]],
   [/terrace door/,["The stairs are at the end of the 21st-floor corridor. The roof door is at the top."]],
-  [/music box|chime is afloat/,["Four chimes are scattered across the roof. Two notes, one in the restock room and one beside the roof door, give their order.","One chime lies in the dry water tank. The three valves fill it if they are turned in the order the roof-door note gives.","Valves: second, first, third. Chimes: the meter, the wall, the tank, the parapet."]],
   [/dropped from the music box/,["Look at the foot of the music box."]],
+  [/music box|chime is afloat/,["Four chimes are scattered across the roof. Two notes, one in the restock room and one beside the roof door, give their order.","One chime lies in the dry water tank. The three valves fill it if they are turned in the order the roof-door note gives.","Valves: second, first, third. Chimes: the meter, the wall, the tank, the parapet."]],
   [/ledge/,["It is where the parapet turns, at the far corner of the roof."]],
-  [/face-down frame/,["In 8001's living room, by the bookshelf.","The photograph from the ledge goes back into it."]],
+  [/face-down frame|restore the photograph/,["In 8001's living room, by the bookshelf.","Fit the photograph from the roof door into the frame."]],
   [/safe/,["In 8001's bedroom, inside the wardrobe."]],
-  [/Board the train|Go to her\./,["Walk along the platform to her, then to the open train doors."]],
+  [/Board the train|waiting on the platform/,["Walk along the platform to her, then to the open train doors."]],
+  [/^The subway,/,["Follow the street to the green SUBWAY sign."]],
+  [/^The front doors/,["Leave the lobby through the front doors, then follow the street to the green SUBWAY sign."]],
   [/metro|subway|front doors/,["Elevator to G, out through the front doors, then to the far end of the street under the green SUBWAY sign."]],
   [/Step off the train/,["Follow the WAY OUT sign along the platform to the street exit."]],
   [/front steps/,["Haldane Court is the lit doorway at the far end of the street."]],
@@ -2038,7 +2042,7 @@ function dressTrain(g,o){ const dk=lam(0x23292d), roofM=lam(0x3a4246), hz=o.hz, 
 }
 
 
-let arrTrain=null, arrDoors=[];
+let arrTrain=null, arrDoors=[], arrivalExit;
 function setArrDoor(k){ const d=arrDoors[1]; if(!d)return; d.userData.dl.position.x=-.27-k*.56; d.userData.dr.position.x=.27+k*.56; }
 
 inZone("arrival",()=>{
@@ -2157,8 +2161,8 @@ inZone("arrival",()=>{
   // Exit is a flat station doorway now; there is no staircase in this level.
   { const threshold=box(.34,.05,2.2,new THREE.MeshLambertMaterial({color:0x4a514c})); threshold.position.set(ox+21.95,.025,3.4); scene.add(threshold);
     const exitTrigger=box(1.4,2.2,1.5,new THREE.MeshBasicMaterial({visible:false,side:THREE.DoubleSide})); exitTrigger.position.set(ox+21.7,1.1,3.4); scene.add(exitTrigger);
-    const exit=interact(exitTrigger,"Up to the street",()=>{
-      if(travelLock)return; exit.enabled=false;
+    arrivalExit=interact(exitTrigger,"Up to the street",()=>{
+      if(travelLock)return; arrivalExit.enabled=false;
       say(null,"Through the station exit and into the rain.",4200);
       AU.trainDepart();
       afterSpeech(()=>{
@@ -3027,17 +3031,19 @@ inZone("terrace",()=>{ const ox=700, W=24, D=18;
     add(box(9.3,.1,.1,M.metal),13.4,.22,.72); for(const x of[9.4,11.2,13.8,16.4])add(box(.08,.22,.08,M.metalDark),x,.11,.72);   // manifold along the parapet...
     add(box(.1,.1,1.9,M.metal),18.0,.22,1.62); add(box(.6,.1,.1,M.metal),18.3,.22,2.5); add(box(.1,1.1,.1,M.metal),18.6,.7,2.5); }   // ...and into the tank
   { const TX=19.6, TZ=2.6, tank=group();
-    put(tank,new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,1.6,14,1,true),new THREE.MeshLambertMaterial({map:TEX.metal,side:THREE.DoubleSide})),0,2.0,0);
+    addOccluder(put(tank,new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,1.6,14,1,true),new THREE.MeshLambertMaterial({map:TEX.metal,side:THREE.DoubleSide})),0,2.0,0));
     put(tank,cylinder(1.2,1.2,.06,14,galvD),0,1.2,0); for(const y of[1.3,2.0,2.7])put(tank,new THREE.Mesh(new THREE.TorusGeometry(1.21,.03,5,18),M.metalDark),0,y,0,Math.PI/2);
     for(const [lx,lz] of[[-.85,-.85],[.85,-.85],[-.85,.85],[.85,.85]])put(tank,box(.12,1.2,.12,M.metalDark),lx,.6,lz);
     for(const a of[0,Math.PI/2])put(tank,box(2.4,.06,.06,M.metalDark),0,.5,0,0,a+Math.PI/4,0);
     at(tank,ox+TX,0,TZ,0); addCollider(ox+TX,TZ,2.5,2.5);
-    for(const [sx,top] of[[TX-3.25,.22],[TX-2.82,.44],[TX-2.39,.66]])add(box(.44,top,1.2,galv),sx,top/2,TZ);     // three treads up to a service deck
-    add(box(1.0,.8,1.25,galv),TX-1.66,.4,TZ);
-    for(const rz of[TZ-.62,TZ+.62]){ add(box(1.08,.05,.05,M.metalDark),TX-1.66,1.7,rz); for(const px of[TX-2.1,TX-1.22])add(box(.05,.9,.05,M.metalDark),px,1.25,rz); }
+    const deckHeight=2, deckStart=TX-2.16, tread=.40, stairStart=deckStart-7*tread;
+    for(let i=0;i<7;i++){ const top=(i+1)*.25;
+      add(box(tread,top,1.2,galv),stairStart+(i+.5)*tread,top/2,TZ); }
+    add(box(1.0,deckHeight,1.25,galv),TX-1.66,deckHeight/2,TZ);
+    for(const rz of[TZ-.62,TZ+.62]){ add(box(1.08,.05,.05,M.metalDark),TX-1.66,deckHeight+.9,rz); for(const px of[TX-2.1,TX-1.22])add(box(.05,.9,.05,M.metalDark),px,deckHeight+.45,rz); }
     addCollider(ox+TX-1.66,TZ-.68,1.15,.16); addCollider(ox+TX-1.66,TZ+.68,1.15,.16);
-    ZONES.terrace.ground=(x,z)=>{ const lx=x-ox; if(z<TZ-.62||z>TZ+.62||lx<TX-3.48||lx>TX-1.16)return 0;
-      if(lx>=TX-2.1)return .8; if(lx>=TX-2.6)return .66; if(lx>=TX-3.03)return .44; return .22; };
+    ZONES.terrace.ground=(x,z)=>{ const lx=x-ox; if(z<TZ-.62||z>TZ+.62||lx<stairStart||lx>TX-1.16)return 0;
+      return lx>=deckStart?deckHeight:(1+Math.floor((lx-stairStart)/tread))*.25; };
     tankWater=new THREE.Mesh(new THREE.CylinderGeometry(1.14,1.14,.06,14),wetMat(lam(0x1a2c34),.9,70)); add(tankWater,TX,1.35,TZ);
     add(cylinder(.05,.07,3.4,6,M.metalDark),TX+1.9,1.7,TZ+1.9); add(box(.3,.12,.2,M.metalDark),TX+1.75,3.35,TZ+1.75); lamp(TX+1.3,3.0,TZ+1.3,0xb8c8d8,1.2,9);   // a work lamp over the tank
     addCollider(ox+TX+1.9,TZ+1.9,.2,.2);
@@ -3045,7 +3051,9 @@ inZone("terrace",()=>{ const ox=700, W=24, D=18;
     /* four chimes — her order: meter(2) → wall(1) → water(3) → where they sat(4) */
     mkN(5.9,1.3,1.44,0,1,"A brass chime, set into the chimney wall");
     mkN(1.9,.78,7.14,Math.PI,2,"A brass chime, under the meter");
-    mkN(TX,1.42,TZ,-Math.PI/2,3,"A chime, deep in the tank").userData.float=true;
+    const floatingChime=mkN(TX,1.42,TZ,-Math.PI/2,3,"A chime, deep in the tank");
+    floatingChime.userData.float=true;
+    floatingChime.userData.ix.range=3.1;
     mkN(18.42,1.25,17.5,Math.PI,4,"A brass chime, by the ledge"); }
 
   /* ── CENTRE: the pergola, the music box, somewhere to sit ── */
@@ -3317,6 +3325,7 @@ function startEndingB(){
 }
 /* ════════ ENDING-B PROPS IN 8001 (frame + safe) ════════ */
 let frameDown=null, safeProp=null;
+const metroObjective="The <b>metro</b>. Down, out the front doors, to the end of the street. <b>Go to her.</b>";
 /* The frame lies face-down on the floor until restored, then goes back over the pale patch where it used to hang. */
 function hangFrame(up){
   frameDown.rotation.set(up?0:Math.PI/2,0,up?.06:.4);
@@ -3351,7 +3360,7 @@ inZone("floor8",()=>{
       GS.safeOpen=true; AU.key(); AU.creak(); safeProp.userData.door.rotation.y=1.6; safeProp.userData.door.position.x=-.28;
       say(null,"The four-part key turns like it was oiled yesterday. Inside: photographs. A dried flower. A ring box. And a letter with his name on it — her exact hand.",6800);
       afterSpeech(()=>{ collectNote("n_letter");
-        setObjective("The <b>metro</b>. Down, out the front doors, to the end of the street. <b>Go to her.</b>");
+        setObjective(metroObjective);
         GS.metroOpen=true;
         if(curZone==="floor8"){
           openNote("n_letter");
@@ -4268,7 +4277,7 @@ function captureState(){
     player:{x:player.x,z:player.z,yaw:player.yaw,floorY:player.floorY,seated:player.seated}, canStand,
     crateOpened:crates.map(c=>!!c.userData.opened),
     curZone, torchOn, battery, dread,
-    door8001Open, door8007Open, phoneAnswered, puzzleSolved, figureShown,
+    doorKnocks:{...doorKnocks}, door8001Open, door8007Open, phoneAnswered, puzzleSolved, figureShown,
     dialed, locked:!!locked, note8004Given:!!note8004Given, figureBoarded:!!figureBoarded };
 }
 
@@ -4282,6 +4291,7 @@ function applyState(s){
     root.classList.remove("cine"); $("cineSkip").classList.remove("on");
   }
   clearTimeline(); travelLock=false; uiOpen=null; endingFilm=false; if(endingCar)endingCar.visible=false;
+  arrivalExit.enabled=true;
   recordings.stopAll(); loops.clear(); speech=null; hintTimer=null;
   phoneTalking=false; dreamSteps=null; dreamTimer=null;
   $("hintText").textContent="";
@@ -4297,13 +4307,14 @@ function applyState(s){
   inv.clear(); (s.inv||[]).forEach(id=>inv.add(id)); Object.assign(invMeta,s.invMeta||{}); renderInv();
   collected.clear(); (s.collected||[]).forEach(id=>collected.add(id)); renderJournal();
   torchOn=!!s.torchOn; battery=(s.battery??100); dread=s.dread||0;
+  doorKnocks={...s.doorKnocks};
   door8001Open=!!s.door8001Open; door8007Open=!!s.door8007Open; phoneAnswered=!!s.phoneAnswered;
   ringing=false; try{AU.ringStop();}catch(e){}
   puzzleSolved=!!s.puzzleSolved; figureShown=!!s.figureShown; dialed=s.dialed||""; locked=document.pointerLockElement===$("c"); lookReadyAt=performance.now()+180;
   note8004Given=!!s.note8004Given; figureBoarded=!!s.figureBoarded;
   startTime=performance.now()-(s.elapsed||0);
-  syncPropsToState();
   setObjective(s.objective||"");
+  syncPropsToState();
   toast("Loaded — "+(s.zoneLabel||s.curZone));
 }
 
@@ -4328,6 +4339,7 @@ function syncPropsToState(){
   genProp.userData.lever.rotation.z=GS.generatorOn?-.5:0;
   tankWater.position.y=GS.tankFilled?2.75:1.35;
   const fl=nodes.find(n=>n.userData.float); fl.position.y=GS.tankFilled?2.87:1.42;
+  fl.userData.ix.prompt=GS.tankFilled?"A chime, riding the water":"A chime, deep in the tank";
   nodes.forEach(n=>n.children[0].material.emissive.setHex(NODE_ORDER.slice(0,GS.nodeStep).includes(n.userData.idx)?0x6a5a20:0x2a2210));
   GS.piece3=!!(GS.piece3||inv.has("piece3")||GS.safeKey);
   const musicDone=GS.musicSolved||GS.nodeStep>=4||GS.piece3;
@@ -4344,7 +4356,11 @@ function syncPropsToState(){
   if(!phoneAnswered&&curZone==="floor8"){ringing=true; AU.ringStart();}
   // Recover old saves made between a flag change and its delayed reward.
   if(GS.piece4&&!GS.safeKey&&[1,2,3,4].every(n=>inv.has("piece"+n)))assembleKey();
-  if(GS.safeOpen){GS.metroOpen=true; collectNote("n_letter");}
+  if(GS.safeOpen){
+    if(!GS.metroOpen)setObjective(metroObjective);
+    GS.metroOpen=true; collectNote("n_letter");
+  }
+  if(curZone==="metro"&&figureBoarded)setObjective("<b>Board the train.</b>");
   if(GS.generatorOn&&!GS.boxPhase){GS.generatorOn=false; genProp.userData.lever.rotation.z=0;}
   syncAmbience();
 }

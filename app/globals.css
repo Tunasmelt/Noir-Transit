@@ -222,8 +222,8 @@
   #journalHint,#prompt kbd{display:none}
   #prompt{width:min(80vw,50ch);text-align:center;font-size:12px;letter-spacing:1px}
   #toast{top:max(65px,calc(env(safe-area-inset-top) + 52px));right:max(12px,env(safe-area-inset-right));max-width:50vw;font-size:10px}
-  #battery{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 36px);left:max(12px,env(safe-area-inset-left));width:88px}
-  #inv{display:flex;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 64px);left:max(12px,env(safe-area-inset-left));max-width:43vw;gap:3px;transform:none;justify-content:start}
+  #battery{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 64px);left:max(12px,env(safe-area-inset-left));width:88px}
+  #inv{display:flex;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 87px);left:max(12px,env(safe-area-inset-left));max-width:43vw;gap:3px;transform:none;justify-content:start}
   #inv .slot:not(.full){display:none}
   #inv .slot{width:34px;height:34px;letter-spacing:0;font-size:6px}
   #inv .slot .ic svg{width:15px;height:15px}
