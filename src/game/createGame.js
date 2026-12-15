@@ -81,6 +81,14 @@ try{ storageOK=!!win.localStorage; const saved=JSON.parse(win.localStorage.getIt
 function saveSettings(){ try{ win.localStorage.setItem(SETTINGS_KEY,JSON.stringify(SET)); }catch{} }
 /* The engine reads the default key codes everywhere; a rebound key is translated to its action's default code,
    and a default code whose action now lives on another key does nothing. */
+function keyName(action){return String(SET.binds[action]).replace(/^Key|^Digit/,"").toUpperCase();}
+function syncControlLabels(){
+  const prompt=root.querySelector("#prompt kbd"),batteryLabel=root.querySelector("#battery .lbl");
+  if(prompt)prompt.textContent=keyName("use");
+  if(batteryLabel)batteryLabel.textContent=touchDevice.matches?"TORCH":"FLASHLIGHT · "+keyName("torch");
+  $("journalHint").textContent=keyName("journal")+" · JOURNAL";
+  if($("cineSkip"))$("cineSkip").textContent=touchDevice.matches?"SKIP":keyName("use")+" · SKIP";
+}
 function canonKey(code){
   for(const a in SET.binds)if(SET.binds[a]===code)return DEFAULT_BINDS[a];
   for(const a in DEFAULT_BINDS)if(DEFAULT_BINDS[a]===code)return null;
@@ -1281,7 +1289,7 @@ const ix8007=interact(d8007,"Knock on 8007",()=>{
   AU.knock();
   later(()=>{ AU.creak(); door8007Open=true; c8007.on=false; ix8007.enabled=false; dread=Math.min(1,dread+.3);
     say(null,"No hand touches it. The door of 8007 swings open on its own.");
-    setObjective("Search <b>8007</b> — Eileen's old flat. She said: <b>find the note.</b> No lamp works in there — torch <b>[F]</b>.");
+    setObjective("Search <b>8007</b> — Eileen's old flat. She said: <b>find the note.</b> No lamp works in there — use the <b>torch</b>.");
   },900);
 });
 /* animate doors opening (rotation) in tick */
@@ -1465,8 +1473,14 @@ for(const [x,z,r,n] of[[23.15,10.0,-.2,4],[17.9,8.3,.5,3],[17.9,9.8,-.3,5],[18.4
 /* NO ceiling light in 8007 — the windows and the fridge are all it has. */
 
 /* reward drop items (hidden until dialed) */
-const piece1=mkPiece(); piece1.position.set(17.0,.03,3.4); piece1.visible=false; scene.add(piece1);
-const keyR=mkKey(); keyR.position.set(17.5,.03,3.5); keyR.rotation.y=1; keyR.visible=false; scene.add(keyR);
+const piece1=mkPiece(); piece1.scale.setScalar(1.32); piece1.position.set(17.0,.03,3.4); piece1.visible=false; scene.add(piece1);
+const keyR=mkKey(); keyR.scale.setScalar(1.28); keyR.position.set(17.5,.03,3.5); keyR.rotation.y=1; keyR.visible=false; scene.add(keyR);
+// The cut brass shares the same beam response as the paper clues.
+for(const pickup of [keyR,piece1]){
+  const brass=pickup.children[0].material;
+  const finish=torchClue(pickup.children[0],0xd49b4c).material;
+  pickup.children.forEach(part=>{if(part.material===brass)part.material=finish;});
+}
 const ixPiece=interact(piece1,"Take Puzzle Piece #1",()=>{ piece1.visible=false; ixPiece.enabled=false; give("piece1","🧩","PIECE #1"); checkObjective(); }); ixPiece.enabled=false;
 const ixKey=interact(keyR,"Take the Old Restock key",()=>{ keyR.visible=false; ixKey.enabled=false; give("key_restock","🗝","RESTOCK"); checkObjective(); }); ixKey.enabled=false;
 
@@ -1527,7 +1541,7 @@ const JOURNAL_ORDER=["n_8004","n_grief","n_fridge","p10","p34","p56"];
 const collected=new Set();
 const TONIGHT_PAGES=["n_grief","n_threshold","n_roof","n_terrace"];
 function collectNote(id){ if(collected.has(id))return;
-  if(TONIGHT_PAGES.includes(id)&&!TONIGHT_PAGES.some(n=>collected.has(n)))later(()=>say("THOMAS","My handwriting. Tonight, written down already. I don't remember writing it.",5200),500); collected.add(id); toast("Journal updated — TAB"); renderJournal(); }
+  if(TONIGHT_PAGES.includes(id)&&!TONIGHT_PAGES.some(n=>collected.has(n)))later(()=>say("THOMAS","My handwriting. Tonight, written down already. I don't remember writing it.",5200),500); collected.add(id); toast(touchDevice.matches?"Journal updated":"Journal updated — "+keyName("journal")); renderJournal(); }
 
 /* ---------------- Inventory ---------------- */
 const inv=new Set(); const invMeta={};
@@ -1578,7 +1592,7 @@ function afterSpeech(fn,ms){
 }
 let curObjective="";
 function setObjective(html){ curObjective=String(html).replace(/<[^>]*>/g,""); $("objText").innerHTML=html; $("objective").classList.remove("fadein"); void $("objective").offsetWidth; $("objective").classList.add("fadein"); }
-function toast(t){ const el=$("toast"); const d=document.createElement("div"); d.textContent=t; d.className="fadein"; el.appendChild(d); later(()=>d.remove(),3800); }
+function toast(t){ const el=$("toast"); if(touchDevice.matches&&el.childElementCount>=2)el.firstElementChild.remove(); const d=document.createElement("div"); d.textContent=t; d.className="fadein"; el.appendChild(d); later(()=>d.remove(),3800); }
 
 let uiOpen=null;
 function openNote(id){ uiOpen="note"; document.exitPointerLock?.();
@@ -1799,7 +1813,7 @@ const RIDE_KEYS=[
 const RIDE_BRAKE=44, RIDE_DIST=55, RIDE_SPEED=14, RIDE_T=2*RIDE_DIST/RIDE_SPEED;   // constant-deceleration stop
 function buildRideFx(){ if(ride.fx)return; const g=ride.fx=new THREE.Group();
   const skip=document.createElement("button"); skip.id="cineSkip";
-  skip.textContent=touchDevice.matches?"SKIP":"E · SKIP";
+  skip.textContent=touchDevice.matches?"SKIP":keyName("use")+" · SKIP";
   skip.onclick=()=>finishRide(); root.appendChild(skip);
   // Thomas's hands on the folded pharmacy bag, seen from his seat.
   { const lap=ride.lap=group(),coat=lam(0x353842),paper=lam(0xbeb497),skin=lam(0xa88e75);
@@ -2607,12 +2621,16 @@ inZone("street",()=>{
     { const reveal=box(1.5,2.5,.06,lam(0x1a140e)); reveal.position.set(ox+4,1.69,-1.49); scene.add(reveal); }   // dark reveal behind the leaf
     addCollider(ox+4,-1.35,1.3,.3,"bldgDoor");
     // sign + entry lamp over the door
-    const sign=routeSign("HALDANE COURT",2.5,.38,"#f1d69b","#23190d");
-    sign.position.set(ox+4,3.02,-.3); scene.add(sign); { const bk=box(2.6,.44,.05,M.woodDark); bk.position.set(ox+4,3.02,-.33); scene.add(bk); }
+    // At the subway exit the sign is only a few pixels tall. An enamel
+    // silhouette and a lit fascia keep it distinct from the windows.
+    const sign=routeSign("HALDANE COURT",3.62,.67,"#2a1d12","#ffdd96");
+    sign.material.fog=false;
+    sign.position.set(ox+4,3.095,-.212); scene.add(sign);
+    put(scene,pad(3.76,.784,.146,M.metalDark),ox+4,3.095,-.296);
     const amber=new THREE.MeshBasicMaterial({color:0xf1c680});
     for(const x of [ox+2.64,ox+5.36]){
-      const housing=box(.23,.76,.15,M.metalDark); housing.position.set(x,2.02,-.49); scene.add(housing);
-      const lens=box(.12,.6,.045,amber); lens.position.set(x,2.02,-.397); scene.add(lens);
+      const housing=box(.266,1.06,.15,M.metalDark); housing.position.set(x,2.02,-.49); scene.add(housing);
+      const lens=box(.171,.921,.045,amber); lens.position.set(x,2.02,-.397); scene.add(lens);
     }
     { const lampG=new THREE.Mesh(new THREE.SphereGeometry(.09,8,8),new THREE.MeshBasicMaterial({color:0xd8b070})); lampG.position.set(ox+4,2.62,-.6); scene.add(lampG); { const st=box(.02,.16,.02,M.metalDark); st.position.set(ox+4,2.72,-.6); scene.add(st); }
       const pl=new THREE.PointLight(0xd8a860,.8,6,1.7); pl.position.set(ox+4,2.4,-.5); scene.add(pl); }
@@ -2729,6 +2747,9 @@ inZone("dream1",()=>{
   dreamBeing.position.set(ox,1.0,4); dreamBeing.visible=false; scene.add(dreamBeing);
   // the tunnel of tar and brick the narration describes: brick ribs closing in toward the far end, tar hanging from every one
   tarTunnel=group();
+  // A low backlight silhouettes the distant figure against the dark brick.
+  put(tarTunnel,new THREE.PointLight(0xd8794e,1.82,5.3,1.6),ox,1.45,1.56);
+  put(tarTunnel,new THREE.PointLight(0xbe734f,.77,6,1.5),ox+.3,2.04,9.4);
   { const brickM=new THREE.MeshLambertMaterial({map:TEX.brickExt,color:0x7a4430}), tarM=new THREE.MeshBasicMaterial({color:0x050302});
     for(let z=1.2;z<19;z+=1.3){ const f=z/19, hw=.5+1.0*f, top=1.7+1.5*f;
       for(const s of[-1,1]){ const p=box(.34,3.4,.55,brickM); p.position.set(ox+s*(hw+.17),1.7,z); tarTunnel.add(p); }
@@ -2764,6 +2785,8 @@ function dreamShot(dt){
     if(still)frame(100.89,1.81,8.05,100,1.39,5.53);
     else frame(101.24,1.81,7.61,100,1.24+.13*easeBeat(t,3,4.5),dreamBeing.position.z);
   } else if(beat===6){
+    figure.position.set(100,.025,2.89);
+    figure.rotation.set(0,0,0);
     frame(100,1.17,18.92-travel*4.14,100,1.19,2);
   } else if(beat===7){
     frame(99.51+travel*.63,1.57,4.57,100,1.22,.6);
@@ -2809,10 +2832,10 @@ function dream1Sequence(){
     [6000,()=>{ figure.visible=false; archGlass[1].opacity=.15; AU.creak(); say(null,"The arch opens.",2400); }],
     [2600,()=>{ dreamBeing.visible=true; AU.burst(.5,200,.2,1); dreamBeing.position.z=6;
       say(null,"A being floats out on thin matter, laid flat, as if on a stretcher. Then — it sits up.",5200); }],
-    [5400,()=>{ dreamBeing.visible=false; dread=1; scene.fog.color.setHex(0x140c08); scene.background.setHex(0x140c08);
+    [5400,()=>{ dreamBeing.visible=false; figure.visible=true; dread=1; scene.fog.color.setHex(0x140c08); scene.background.setHex(0x140c08);
       for(const g of gleams){ g.material.color.setHex(0x2a1408); g.material.opacity=.8; } AU.sting(); tarTunnel.visible=true;
       say(null,"Space folds. A tunnel of tar and brick — a throat that yells for escape — the tar reaching, reaching, for a figure on the far side.",6200); }],
-    [6600,()=>{ tarTunnel.visible=false; scene.fog.color.setHex(0x54565a); scene.background.setHex(0x54565a);
+    [6600,()=>{ figure.visible=false; tarTunnel.visible=false; scene.fog.color.setHex(0x54565a); scene.background.setHex(0x54565a);
       for(const m of archGlass){ m.color.setHex(0x030304); m.opacity=1; m.emissive.setHex(0x000000); }
       say(null,"Back in the gray room. The arches stand open now — empty. Black voids where the dreams were kept.",5400); }],
     [5800,()=>{ dreamBeing.visible=true; dreamBeing.position.z=6; dreamBeing.userData.torso.rotation.x=1.31;
@@ -2829,7 +2852,7 @@ function wakeIn8001(){
   setZone("floor8"); seatPos={x:2.35,y:1.05,z:5.55}; player.x=2.35; player.z=5.55; player.yaw=-1.34; player.pitch=0;
   player.seated=true; canStand=true;
   say(null,"A year since Eileen. He wakes where he fell asleep: in the chair, in his coat, with the lamp still on.",6500);
-  setObjective("Wake up. <b>[E] Stand.</b>");
+  setObjective(touchDevice.matches?"Wake up. Tap <b>USE</b> to stand.":"Wake up. <b>Stand.</b>");
 }
 
 /* Haldane's worn 1930s lobby materials: timber below stained plaster, inset stone floor. */
@@ -3298,7 +3321,7 @@ function endChase(){
     genSet.visible=false; mossSet.visible=true; mossSet.userData.light.intensity=.55; genLight.intensity=0;
     syncRestock(); dread=.5;
     say(null,"He wakes on the restock-room floor. The walls have changed their minds: old brick, moss in the mortar, and boxes. Twenty-four boxes that were not here before.",6600);
-    setObjective("Search the boxes. The <b>marks scratched on the walls</b> know which ones — they only show under the torch <b>[F]</b>. <em>(He'll only stomach opening 6.)</em>");
+    setObjective("Search the boxes. The <b>marks scratched on the walls</b> know which ones — they only show under the <b>torch</b>. <em>(He'll only stomach opening 6.)</em>");
   },1200);
 }
 
@@ -3446,6 +3469,15 @@ inZone("terrace",()=>{ const ox=700, W=24, D=18;
     put(tank,cylinder(1.2,1.2,.06,14,galvD),0,1.2,0); for(const y of[1.3,2.0,2.7])put(tank,new THREE.Mesh(new THREE.TorusGeometry(1.21,.03,5,18),M.metalDark),0,y,0,Math.PI/2);
     for(const [lx,lz] of[[-.85,-.85],[.85,-.85],[-.85,.85],[.85,.85]])put(tank,box(.12,1.2,.12,M.metalDark),lx,.6,lz);
     for(const a of[0,Math.PI/2])put(tank,box(2.4,.06,.06,M.metalDark),0,.5,0,0,a+Math.PI/4,0);
+    // Keep the fittings in tank space. World-space copies used to float over the steps.
+    const zinc=wetMat(lam(0x818e8e),.29,30);
+    const boltGeo=new THREE.SphereGeometry(.025,6,4);
+    for(let i=0;i<14;i++){
+      const a=i*Math.PI/7;
+      for(const y of [1.3,2.7])put(tank,new THREE.Mesh(boltGeo,zinc),Math.sin(a)*1.231,y,Math.cos(a)*1.231);
+    }
+    put(tank,pad(.693,.203,.046,M.metalDark),0,2.322,1.195);
+    propLabel(tank,'RAIN RESERVE',.64,.158,0,2.322,1.221);
     at(tank,ox+TX,0,TZ,0); addCollider(ox+TX,TZ,2.5,2.5);
     const deckHeight=2, deckStart=TX-2.16, tread=.40, stairStart=deckStart-7*tread;
     for(let i=0;i<7;i++){ const top=(i+1)*.25;
@@ -3475,7 +3507,12 @@ inZone("terrace",()=>{ const ox=700, W=24, D=18;
     for(const pz of[-2.2,2.2])add(box(5.0,.12,.14,wood),CX,2.7,CZ+pz); for(let i=-2;i<=2;i++)add(box(.1,.1,5.0,wood),CX+i*1.05,2.8,CZ);
     let nb=0; for(const pz of[-2.2,0,2.2])for(let i=0;i<9;i++){ const t=i/8, x=CX-2.1+t*4.2, y=2.56-Math.sin(t*Math.PI)*.28, on=(nb++)%4!==2;
       const b=add(new THREE.Mesh(new THREE.SphereGeometry(.05,6,5),new THREE.MeshBasicMaterial({color:on?0xf6c878:0x2a2620})),x,y,CZ+pz); if(nb===6)fxFairyBulb=b;
-      if(i<8)add(box(.54,.012,.012,M.black),x+.26,y-.01,CZ+pz); }
+      if(i<8){
+        const nextY=2.56-Math.sin((i+1)*Math.PI/8)*.28;
+        rod(scene,[ox+x,y,CZ+pz],[ox+x+.525,nextY,CZ+pz],.008,M.black,5);
+      } else {
+        for(const side of [-1,1])rod(scene,[ox+CX+side*2.1,2.56,CZ+pz],[ox+CX+side*2.1,2.81,CZ+pz],.008,M.black,5);
+      } }
     lamp(CX,2.3,CZ,0xf0b860,1.5,10); lamp(CX-1.6,2.3,CZ+2,0xf0b860,.5,6); lamp(CX+1.6,2.3,CZ-2,0xf0b860,.5,6);
     const tb=mkTable(.8,.8,.66,M.wood); at(tb,ox+CX,0,CZ,0); addCollider(ox+CX,CZ,.8,.8);
     musicBox=mkMusicBox(); add(musicBox,CX,.69,CZ);
@@ -3494,7 +3531,8 @@ inZone("terrace",()=>{ const ox=700, W=24, D=18;
     const cm=new THREE.MeshLambertMaterial({color:0xb09652,emissive:0x30240e}), seg=(x0,z0,x1,z1)=>add(box(Math.abs(x1-x0)+.06,.03,Math.abs(z1-z0)+.06,cm),(x0+x1)/2,.065,(z0+z1)/2), riser=(x,z,h)=>add(box(.05,h,.05,cm),x,h/2,z);
     seg(CX,CZ,CX,6.5); seg(CX,6.5,1.9,6.5); seg(1.9,6.5,1.9,7.0); riser(1.9,7.06,.6);                       // → meter
     seg(5.9,6.5,5.9,1.5); riser(5.9,1.46,1.1);                                                              // → chimney
-    seg(CX,CZ,18.4,CZ); seg(18.4,CZ,18.4,3.6); riser(18.4,3.6,1.2);                                         // → tank
+    seg(CX,CZ,18.4,CZ); seg(18.4,CZ,18.4,3.6); riser(18.4,3.6,1.2);
+    rod(scene,[ox+18.4,1.2,3.6],[ox+18.77,1.31,3.44],.027,cm);                                         // → tank
     seg(18.4,CZ,18.4,17.4); riser(18.4,17.45,1.05);                                                         // → ledge
     add(box(.34,.08,.34,M.metalDark),CX,.04,CZ+.5); }
 
@@ -3506,6 +3544,8 @@ inZone("terrace",()=>{ const ox=700, W=24, D=18;
       add(box(1.2,top,depth,st),lx,top/2,z);
     add(box(1.2,.05,.7,lam(0x5a2a2a)),lx-.1,1.305,lz+.15,.08);                                                // her blanket
     for(const sx of[-.45,.3])add(cylinder(.04,.035,.09,8,lam(0xb8b0a0)),lx+sx,1.36,lz+.45);                        // two cups
+    const crescent=new THREE.Mesh(new THREE.TorusGeometry(.055,.009,5,14,Math.PI*1.65),lam(0xb3a079));
+    add(crescent,lx+1.08,1.39,lz-.256,Math.PI);crescent.rotation.z=-.4;
     const lan=group(); put(lan,box(.16,.04,.16,M.metalDark),0,.02,0); const flame=put(lan,box(.11,.18,.11,new THREE.MeshBasicMaterial({color:0x2a2620})),0,.13,0); put(lan,box(.18,.03,.18,M.metalDark),0,.235,0); add(lan,lx+.75,1.28,lz+.1);
     const l=lamp(lx+.4,1.9,lz-.5,0xf0b860,0,8);
     const beam=new THREE.Mesh(new THREE.ConeGeometry(1.7,5.5,12,1,true),new THREE.MeshBasicMaterial({color:0xf0b860,transparent:true,opacity:.055,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));
@@ -3808,7 +3848,20 @@ function assembleKey(){
 }
 /* ════════ ZONE: METRO (Ending B finale) ════════ */
 let trainGrp=null, figureBoarded=false, boardDoor=null, metroDoorSlide=0;
-let platformTime=0,boardingTime=0;
+let platformTime=0,boardingTime=0,boardingShot=false;
+function endBoardingShot(){
+  if(!boardingShot)return;
+  boardingShot=false;
+  root.classList?.remove("cine");
+  player.yaw=Math.atan2(player.x-boardDoor.position.x,player.z-boardDoor.position.z);
+  player.pitch=-.08;
+  keys.KeyE=false;
+}
+function frameBoarding(){
+  // Match the opening train. The player stays on the platform wherever they stopped.
+  camera.position.set(813.49,1.43,3.29);
+  camera.lookAt(814,1.08,6.69);
+}
 const metroDoorLeaves=[];
 function setMetroDoors(open){
   metroDoorSlide=open;
@@ -3893,6 +3946,8 @@ inZone("metro",()=>{
     put(leaf,box(.60,.16,.065,carMat),0,2.01,0);
     trainGrp.add(leaf); metroDoorLeaves.push(leaf);
   }
+  put(trainGrp,box(1.08,.047,.078,new THREE.MeshBasicMaterial({color:0xffd69b})),0,2.156,-1.167);
+  put(trainGrp,new THREE.PointLight(0xffdcb0,.86,3.55,1.6),0,2.02,-.72);
   const doorHeader=box(1.3,.14,.1,M.metalDark); doorHeader.position.set(0,2.2,-1.02); trainGrp.add(doorHeader);
   for(let c=0;c<3;c++){ trainSide(trainGrp,c*9-13.3,c*9-4.7,[0],.18,.06,1.08,-1.1,lam(0x2a4a7a));              // the blue waistband of the line he came in on
     put(trainGrp,box(8.6,.5,.06,lam(0x343c42)),c*9-9,.35,-1.1); }                                     // dark skirt over the underframe
@@ -3913,6 +3968,7 @@ function metroLogic(dt){
     const step=easeBeat(boardingTime,1.23,4.15);
     figure.position.set(814,TRAIN_FLOOR*step,5.22+step*2.26);
     figure.rotation.set(0,0,0);
+    if(boardingTime>=4.65)endBoardingShot();
     return;
   }
   if(!figure.visible){
@@ -3932,10 +3988,13 @@ function metroLogic(dt){
   figure.position.set(822-8*walk,.027*Math.sin(walk*Math.PI*8)**2,5.2+.02*walk);
   figure.rotation.set(0,-Math.PI/2*(1-easeBeat(platformTime,7.77,9.07)),0);
   if(approach===1&&Math.hypot(player.x-818,player.z-5.22)<8){
-    figureBoarded=true; boardingTime=0; AU.doorChime(); AU.doorHiss(); AU.drone();
+    figureBoarded=true; boardingTime=0; boardingShot=true;
+    root.classList?.add("cine");
+    touchReset();
+    AU.doorChime(); AU.doorHiss(); AU.drone();
     say(null,"The doors open. She does not look back — she has never once looked back — she steps aboard, and the long hair settles, like water going still.",6400);
     afterSpeech(()=>{
-      figure.visible=false; setMetroDoors(1); setObjective("<b>Board the train.</b>");
+      endBoardingShot(); figure.visible=false; setMetroDoors(1); setObjective("<b>Board the train.</b>");
       boardDoor.visible=true; boardDoor.userData.ix.enabled=true;
     },4800);
   }
@@ -4367,16 +4426,7 @@ inZone('floor21',()=>{
 });
 inZone('terrace',()=>{
   focal(716.5,4.2,2.5,0x9bb7cd,.85,6);focal(717.4,2.1,12.8,0xd9b780,.46,4);
-  contact(716.5,2.5,3.5,3.2);contact(710,7,1.25,1.2);contact(705,11.2,3,2);
-  // Tank seams, galvanized bands, rivets and outlet pipe establish a real vessel.
-  const galvanised=new THREE.MeshPhongMaterial({color:0x818e8e,shininess:30});
-  for(const y of[1.24,2.1,2.95]){const band=new THREE.Mesh(new THREE.TorusGeometry(1.102,.022,6,32),galvanised);band.rotation.x=Math.PI/2;band.position.set(716.5,y,2.5);scene.add(band);}
-  for(let i=0;i<12;i++){const a=i*Math.PI/6;for(const y of[1.4,2.78]){const bolt=new THREE.Mesh(new THREE.SphereGeometry(.016,5,4),galvanised);bolt.position.set(716.5+Math.cos(a)*1.106,y,2.5+Math.sin(a)*1.106);scene.add(bolt);}}
-  const tankPlate=wallSign('RAIN RESERVE',716.5,2.15,3.615,0,.63,.14);
-  const pipe=group();rod(pipe,[0,0,0],[0,.95,0],.065,M.metal);rod(pipe,[0,.95,0],[-1.1,.95,0],.065,M.metal);pipe.position.set(717.5,0,2.5);scene.add(pipe);
-  wallSign('FILL',710.5,1.32,.16,0,.45,.13);
-  // Repeated crescent motif ties the photo / roof / final musical note together.
-  const mark=new THREE.Mesh(new THREE.TorusGeometry(.055,.009,5,14,Math.PI*1.65),new THREE.MeshLambertMaterial({color:0xb3a079}));mark.position.set(717.5,1.14,13.61);mark.rotation.z=-.4;scene.add(mark);
+  contact(tankWater.position.x,tankWater.position.z,3.5,3.2);contact(710,7,1.25,1.2);contact(705,11.2,3,2);
 });
 for(const zone of ['arrival','metro'])inZone(zone,()=>{
   const ox=ZONES[zone].ox;focal(ox+8,2.5,3.4,0x90a9b6,.6,8);
@@ -4465,7 +4515,7 @@ inZone("street",()=>{ const ox=-100, W0=ox-1.49, W1=ox+17.49;
     const hl=pl(0xfff0d0,0,14,ox+8,1.2,33); cityHeadlights=hl;                                           // headlights sweeping the mouth of the street
   }
   pl(0x48c070,.4,7,ox+8,1.6,26.6);                                      // SUBWAY sign washes its own steps
-  pl(0xe0b070,.45,6,ox+4,2.4,.9);                                       // the stoop: home, the warmest thing on the street
+  pl(0xe0b070,.73,6,ox+4,2.4,.9);                                       // the stoop: home, the warmest thing on the street
   for(const x of[ox+6.4,ox+10.4,ox+14.4]){ const wl=glowPlane(.9,1.2,0x8a6c38,x,6.2+((x*3)%3)*1.9,-1.47); }
 });
 
@@ -4676,7 +4726,7 @@ function tick(){
   const shotDelta=Math.min(.5,elapsed);
   if(!uiOpen&&ride.active)rideTick(shotDelta);
 
-  if(uiOpen||travelLock||!running)touchReset();
+  if(uiOpen||travelLock||boardingShot||!running)touchReset();
   pollPad(dt);
   /* door open animation */
   if(door8001Open&&d8001.rotation.y> -1.9)d8001.rotation.y-=dt*2.2;
@@ -4688,7 +4738,7 @@ function tick(){
     camera.position.set(seatPos.x,seatPos.y+(reducedMotion()?0:Math.sin(t*1.4)*.008),seatPos.z);
     if(keys.KeyE&&running&&canStand){ keys.KeyE=false; standUp(); }
     else if(keys.KeyE&&running&&dreamCanSkip()){ keys.KeyE=false; dreamNext(); }
-  } else if(running&&!travelLock&&(!uiOpen||uiOpen==="debug")){
+  } else if(running&&!boardingShot&&!travelLock&&(!uiOpen||uiOpen==="debug")){
     const run=keys.ShiftLeft||keys.ShiftRight||padRun;
     const sp=(run?CFG.run:CFG.walk)*dt*DBG.speed;
     let mx=0,mz=0;
@@ -4727,11 +4777,13 @@ function tick(){
     camera.position.set(x,y,z); camera.rotation.y=yaw; camera.rotation.x=pitch;
   }
 
+  if(boardingShot)frameBoarding();
   /* torch follows camera */
   torch.position.copy(camera.position);
   const dir=new THREE.Vector3(0,0,-1).applyEuler(camera.rotation);
   torchTarget.position.copy(camera.position).add(dir.multiplyScalar(6));
-  if(torchOn){ if(DBG.infBatt)battery=100; battery=Math.max(0,battery-CFG.torch.drain*(running&&!uiOpen?dt:0));
+  if(boardingShot)torch.intensity=0;
+  else if(torchOn){ if(DBG.infBatt)battery=100; battery=Math.max(0,battery-CFG.torch.drain*(running&&!uiOpen?dt:0));
     let it=CFG.torch.intensity;
     if(battery<18)it*= .6+.4*Math.random(); // dying flicker
     if(battery<=0){torchOn=false;say("THOMAS","There it goes.");}
@@ -4769,14 +4821,14 @@ function tick(){
   updateClueLighting(dt);
   if(running&&(!uiOpen||uiOpen==="street-look")&&!travelLock)fullGameTick(dt,t,shotDelta);
   if(running&&(!uiOpen||uiOpen==="street-look"))rainRipples.forEach(r=>{const phase=(t*.65+r.userData.phase)%1;r.scale.setScalar(.3+phase*2.5);r.material.opacity=(1-phase)*.16;});
-  if(musicBox?.userData.drum&&GS.musicSolved)musicBox.userData.drum.rotation.x+=dt*.8;
+  if(musicBox?.userData.drum&&GS.musicSolved&&!GS.piece3)musicBox.userData.drum.rotation.x+=dt*.8;
   postMat.uniforms.dread.value=dread;
   postMat.uniforms.time.value=t;
   scene.fog.far=baseFogFar-dread*4; // tighten fog as dread rises (per lighting revision)
 
   /* interaction raycast */
   let hit=null;
-  if(running&&!uiOpen&&!player.seated&&!travelLock&&!phoneTalking)hit=pickInteract();
+  if(running&&!boardingShot&&!uiOpen&&!player.seated&&!travelLock&&!phoneTalking)hit=pickInteract();
   if(hit&&!player.seated){ $("prompt").style.opacity=1; $("promptText").textContent=hit.prompt;
     if(keys.KeyE){ keys.KeyE=false; hit.fn(); } }
   else $("prompt").style.opacity= player.seated&&running&&(canStand||dreamCanSkip())?1:0;
@@ -4843,7 +4895,7 @@ function captureState(){
 /* rebuild the running-game variables from a saved record, then re-derive every visual */
 function applyState(s){
   root.classList?.remove("finale","dream-film","cine");
-  platformTime=boardingTime=0;
+  platformTime=boardingTime=0; boardingShot=false;
   ledgeView.motion=ledgeView.pose=null;
   if(ride.active){
     ride.active=false; ride.done=true; ride.fx.visible=false; ride.lap.visible=false;
@@ -4933,6 +4985,7 @@ function syncPropsToState(){
 
 /* shared bring-up: fade the title out, unlock the fader, start the clock, lock the pointer */
 function enterPlayMode(){
+  syncControlLabels();
   root.classList?.add("playing");
   AU.init(); if(AU.ctx&&AU.ctx.resume)AU.ctx.resume(); $("title").style.opacity=0; later(()=>$("title").style.display="none",1400);
   running=true; startTime=performance.now();
@@ -5021,7 +5074,7 @@ for(const [id,key] of SETTING_INPUTS){ const el=$(id); if(!el)continue;
   const read=e=>{ const t=e.target; SET[key]=typeof SET[key]==="boolean"?!!t.checked:typeof SET[key]==="number"?Number(t.value):t.value; applySettings(); saveSettings(); };
   el.oninput=read; el.onchange=read; }
 const BIND_LABEL={fwd:"Forward",back:"Back",left:"Left",right:"Right",run:"Run",use:"Interact",torch:"Torch",journal:"Journal",hint:"Hint"};
-function renderBinds(){ const L=$("bindList"); if(!L)return;
+function renderBinds(){ syncControlLabels(); const L=$("bindList"); if(!L)return;
   const bs="background:#141a20;border:1px solid #3a4450;color:#c8d0d8;padding:5px 8px;margin:3px;cursor:pointer;font:11px 'Courier New';letter-spacing:1px";
   L.innerHTML=Object.keys(BIND_LABEL).map(a=>'<button data-bind="'+a+'" style="'+bs+'">'+BIND_LABEL[a]+': <b style="color:#e8b060">'+(rebinding===a?"press a key…":String(SET.binds[a]).replace(/^Key|^Digit/,""))+'</b></button>').join("")
     +'<button data-bind="__reset" style="'+bs+'">Reset keys</button>';

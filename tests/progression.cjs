@@ -329,11 +329,14 @@ test('the platform figure waits for the moving door and crosses it before boardi
  run('setZone("metro");player.x=819;player.z=5;figureBoarded=false;trainGrp.userData.arriving=false;trainGrp.position.x=842;boardDoor.visible=false;setMetroDoors(0);metroLogic(4.5)');
  assert.equal(run('trainGrp.position.x>814&&figure.position.x>814&&figure.position.x<822&&!figureBoarded'),true);
  run('metroLogic(4.7);metroLogic(.75)');
+ assert.equal(run('boardingShot&&!boardDoor.visible'),true);
  assert.equal(run('figureBoarded&&trainGrp.position.x===814&&figure.position.x===814&&figure.position.z<6.8&&metroDoorSlide<1'),true);
  run('metroLogic(3.5)');
  assert.equal(run('figure.position.z>6.8&&metroDoorSlide===1&&!boardDoor.visible'),true);
  flush();
  assert.equal(run('!figure.visible&&boardDoor.visible&&boardDoor.userData.ix.enabled'),true);
+ assert.equal(run('!boardingShot&&player.x===819&&player.z===5'),true);
+ assert.ok(run('new THREE.Vector2(-Math.sin(player.yaw),-Math.cos(player.yaw)).dot(new THREE.Vector2(boardDoor.position.x-player.x,boardDoor.position.z-player.z).normalize())>.999'));
 });
 test('the final camera reverses from Thomas to the empty seat',()=>{
  run('emptySeatAt=null;endingShot(1)');

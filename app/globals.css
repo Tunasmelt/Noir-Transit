@@ -204,7 +204,7 @@
   grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;pointer-events:none
 }
 #touchMoveLabel{justify-self:start;padding:9px;background:rgba(8,12,14,.72);color:var(--hud);font-size:10px;letter-spacing:1px}
-.touchActions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.touchActions{grid-column:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #touchUI button{
   min-width:48px;min-height:44px;padding:0 6px;border:1px solid #536055;background:rgba(10,15,16,.88);
   color:#dde1d1;font:10px "Courier New",monospace;pointer-events:auto;touch-action:manipulation
@@ -264,4 +264,45 @@
 .game-root:is(.dream-film,.cine,.finale) #speechCaption{bottom:max(13%,64px);max-width:min(93%,62ch)}
 @media(max-height:480px){
   .game-root:is(.dream-film,.cine,.finale) #speechCaption{font-size:13px;line-height:1.27;bottom:58px}
+}
+
+/* Keep the interaction label clear of the beam and reserve space for subtitles. */
+.game-root #prompt{
+  width:max-content;max-width:82%;padding:5px 9px;border-radius:3px;
+  background:rgba(6,10,12,.78);text-align:center;line-height:1.35;color:#eee6d3
+}
+.game-root:not(.dream-film):has(#speechCaption:not(:empty)) #prompt{top:auto;bottom:54%}
+@media(pointer:coarse){
+  .game-root #inv{flex-wrap:wrap;max-width:min(210px,calc(100vw - 216px))}
+  .game-root #inv .slot{width:30px;height:31px;font-size:6px;line-height:1.06}
+  .game-root #inv .slot .ic svg{width:13px;height:13px}
+  .game-root #inv .slot .ic{line-height:13px}
+  .game-root #battery{width:82px}
+  .game-root:not(.cine,.finale,.dream-film):has(#speechCaption:not(:empty)) #touchMoveLabel{display:none}
+  .game-root:not(.cine,.finale,.dream-film):has(#speechCaption:not(:empty)) #battery{bottom:max(14px,env(safe-area-inset-bottom))}
+  .game-root:not(.cine,.finale,.dream-film):has(#speechCaption:not(:empty)) #inv{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 29px)}
+  .game-root #toast{top:64px;max-width:36%;overflow-wrap:anywhere}
+  .game-root:not(.cine,.dream-film,.finale):not(:has(.overlay.show)) #speechCaption{
+    bottom:calc(max(12px,env(safe-area-inset-bottom)) + 110px);
+    width:max-content;max-width:94%;font-size:14px;line-height:1.32
+  }
+}
+@media(pointer:coarse) and (orientation:landscape){
+  .game-root #inv{max-width:149px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 70px)}
+  .game-root #inv .slot{width:32px;height:31px}
+  .game-root #battery{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 49px)}
+  .game-root #battery .lbl{display:none}
+  .game-root:not(.cine,.finale,.dream-film):has(#speechCaption:not(:empty)) #inv{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 13px)}
+  .game-root:not(.cine,.dream-film,.finale):not(:has(.overlay.show)) #speechCaption{
+    left:max(169px,calc(env(safe-area-inset-left) + 157px));
+    right:max(203px,calc(env(safe-area-inset-right) + 191px));
+    width:auto;max-width:none;transform:none;bottom:max(14px,env(safe-area-inset-bottom));
+    font-size:clamp(12px,1.7vw,15px);line-height:1.3;padding:.4em .62em
+  }
+}
+@media(pointer:coarse) and (max-width:675px) and (orientation:landscape){
+  .game-root:not(.cine,.dream-film,.finale):not(:has(.overlay.show)) #speechCaption{
+    left:3%;right:3%;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 102px)
+  }
+  .game-root:not(.dream-film):has(#speechCaption:not(:empty)) #prompt{bottom:60%}
 }
