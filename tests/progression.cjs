@@ -314,6 +314,33 @@ test('a puzzle note responds to the torch within the beam and falls dark when it
  run('camera.rotation.y=Math.PI/2; updateClueLighting(1); torchOn=false');
  assert.equal(run('fnote.material.emissiveIntensity===0'),true);
 });
+test('dream shots animate the stretcher and reset on replay',()=>{
+ run('setZone("dream1"); dream1Sequence(); for(let i=0;i<5;i++)dreamNext();dreamShot(1)');
+ assert.equal(run('dreamBeing.visible&&dreamBeing.position.z<5&&dreamBeing.userData.torso.rotation.x===0'),true);
+ run('dreamShot(4)');
+ assert.equal(run('dreamBeing.position.z===6&&dreamBeing.userData.torso.rotation.x>1'),true);
+ run('dreamNext();dreamShot(1)');
+ assert.equal(run('!dreamBeing.visible&&tarTunnel.visible'),true);
+ run('clearTimeline();dream1Sequence()');
+ assert.equal(run('!tarTunnel.visible&&!dreamBeing.visible&&archGlass.every(m=>m.opacity===.75)'),true);
+ run('clearTimeline();dreamSteps=null');
+});
+test('the platform figure waits for the moving door and crosses it before boarding unlocks',()=>{
+ run('setZone("metro");player.x=819;player.z=5;figureBoarded=false;trainGrp.userData.arriving=false;trainGrp.position.x=842;boardDoor.visible=false;setMetroDoors(0);metroLogic(4.5)');
+ assert.equal(run('trainGrp.position.x>814&&figure.position.x>814&&figure.position.x<822&&!figureBoarded'),true);
+ run('metroLogic(4.7);metroLogic(.75)');
+ assert.equal(run('figureBoarded&&trainGrp.position.x===814&&figure.position.x===814&&figure.position.z<6.8&&metroDoorSlide<1'),true);
+ run('metroLogic(3.5)');
+ assert.equal(run('figure.position.z>6.8&&metroDoorSlide===1&&!boardDoor.visible'),true);
+ flush();
+ assert.equal(run('!figure.visible&&boardDoor.visible&&boardDoor.userData.ix.enabled'),true);
+});
+test('the final camera reverses from Thomas to the empty seat',()=>{
+ run('emptySeatAt=null;endingShot(1)');
+ assert.ok(run('camera.getWorldDirection(new THREE.Vector3()).x>.9'));
+ run('emptySeatAt=5;endingShot(6)');
+ assert.ok(run('camera.getWorldDirection(new THREE.Vector3()).x<-.9'));
+});
 test('React unmount releases timers, render resources and listeners',()=>{
  assert.equal(run('disposed'),false);
  context.game.dispose();
